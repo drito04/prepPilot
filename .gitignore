@@ -55,3 +55,5 @@ venv/
 Thumbs.db
 Desktop.ini
 *.swp
+
+infra/judge0/judge0.conf

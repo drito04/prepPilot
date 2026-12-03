@@ -11,6 +11,7 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { PracticePage } from './pages/PracticePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { VerifyEmailPage } from './pages/VerifyEmailPage';
@@ -43,15 +44,19 @@ export default function App() {
             element={
               <RoleHome
                 title="Student dashboard"
-                description="Exams, coding practice and interview scheduling will appear here."
+                description="Choose a practice problem or update your student profile."
               >
+                <div className="flex flex-wrap gap-6">
+                <Link to="/student/practice" className={linkClass}>Start coding practice</Link>
                 <Link to="/student/profile" className={linkClass}>
                   Complete your profile
                 </Link>
+                </div>
               </RoleHome>
             }
           />
           <Route path="/student/profile" element={<ProfilePage />} />
+          <Route path="/student/practice" element={<PracticePage />} />
         </Route>
       </Route>
 

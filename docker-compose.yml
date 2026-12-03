@@ -31,6 +31,7 @@ services:
   core-service:
     build: ./core-service
     environment:
+      APP_PISTON_URL: ${PISTON_URL:-http://host.docker.internal:2000}
       DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME}
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
@@ -146,5 +147,83 @@ services:
       timeout: 3s
       retries: 5
 
+  judge0-server:
+    image: judge0/judge0:1.13.1
+    profiles: ["coding"]
+    privileged: true # required by Judge0's sandbox
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: ./infra/judge0/judge0.conf
+        target: /judge0.conf
+        read_only: true
+        bind:
+          create_host_path: false
+    ports:
+      - "127.0.0.1:2358:2358" # this machine only; never published on a public interface
+    depends_on:
+      judge0-db:
+        condition: service_healthy
+      judge0-redis:
+        condition: service_healthy
+
+  judge0-worker:
+    image: judge0/judge0:1.13.1
+    profiles: ["coding"]
+    command: ["./scripts/workers"]
+    privileged: true
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: ./infra/judge0/judge0.conf
+        target: /judge0.conf
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      judge0-db:
+        condition: service_healthy
+      judge0-redis:
+        condition: service_healthy
+
+  judge0-db:
+    image: postgres:16.2
+    profiles: ["coding"]
+    env_file:
+      - path: ./infra/judge0/judge0.conf
+        required: false
+    volumes:
+      - judge0-data:/var/lib/postgresql/data/
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  judge0-redis:
+    image: redis:7.2.4
+    profiles: ["coding"]
+    env_file:
+      - path: ./infra/judge0/judge0.conf
+        required: false
+    command:
+      [
+        "bash",
+        "-c",
+        'docker-entrypoint.sh --appendonly no --requirepass "$$REDIS_PASSWORD"',
+      ]
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'redis-cli --no-auth-warning -a "$$REDIS_PASSWORD" ping | grep -q PONG',
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   pgdata:
+  judge0-data:

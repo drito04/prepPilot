@@ -23,6 +23,7 @@ export function navFor(role: Role): NavItem[] {
     case 'STUDENT':
       return [
         { to: '/student', label: 'Dashboard', end: true },
+        { to: '/student/practice', label: 'Coding practice' },
         { to: '/student/profile', label: 'Profile' },
       ];
     case 'INTERVIEWER':
