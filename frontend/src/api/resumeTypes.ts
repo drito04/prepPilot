@@ -17,6 +17,17 @@ export interface Education {
   grade: string;
 }
 
+export interface TechnicalSkills {
+  programmingLanguages: string[];
+  frameworksAndLibraries: string[];
+  databases: string[];
+  domainSkills: string[];
+  toolsAndPlatforms: string[];
+  coreSubjects: string[];
+  softSkills: string[];
+  otherSkills: string[];
+}
+
 export interface Experience {
   company: string;
   role: string;
@@ -40,6 +51,14 @@ export interface Certification {
   credentialUrl: string;
 }
 
+export interface Responsibility {
+  role: string;
+  organization: string;
+  startDate: string;
+  endDate: string;
+  description: string;
+}
+
 export interface Language {
   name: string;
   proficiency: string;
@@ -50,10 +69,13 @@ export interface ResumeData {
   summary: string;
   education: Education[];
   skills: string[];
+  technicalSkills: TechnicalSkills;
   experience: Experience[];
   projects: Project[];
   certifications: Certification[];
+  coursework: string[];
   achievements: string[];
+  responsibilities: Responsibility[];
   languages: Language[];
 }
 
@@ -71,6 +93,19 @@ export interface ResumeResponse {
   updatedAt: string | null;
 }
 
+export function createEmptyTechnicalSkills(): TechnicalSkills {
+  return {
+    programmingLanguages: [],
+    frameworksAndLibraries: [],
+    databases: [],
+    domainSkills: [],
+    toolsAndPlatforms: [],
+    coreSubjects: [],
+    softSkills: [],
+    otherSkills: [],
+  };
+}
+
 export function createEmptyResume(
   fullName = '',
   email = ''
@@ -85,13 +120,17 @@ export function createEmptyResume(
       github: '',
       portfolio: '',
     },
+
     summary: '',
     education: [],
     skills: [],
+    technicalSkills: createEmptyTechnicalSkills(),
     experience: [],
     projects: [],
     certifications: [],
+    coursework: [],
     achievements: [],
+    responsibilities: [],
     languages: [],
   };
 }

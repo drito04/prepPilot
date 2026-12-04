@@ -6,6 +6,7 @@ import { useAuth } from './auth/useAuth';
 import { Layout } from './components/Layout';
 import { linkClass } from './components/linkStyles';
 import { RoleHome } from './components/RoleHome';
+import { ResumeDashboardCard } from './components/resume/ResumeDashboardCard';
 import { ForbiddenPage } from './pages/ForbiddenPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
@@ -19,25 +20,51 @@ import { ResumePage } from './pages/ResumePage';
 
 function RootRedirect() {
   const { user } = useAuth();
-  return <Navigate to={user ? homePathFor(user.role) : '/login'} replace />;
+
+  return (
+    <Navigate
+      to={user ? homePathFor(user.role) : '/login'}
+      replace
+    />
+  );
 }
 
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<RootRedirect />} />
+
       <Route path="/login" element={<LoginPage />} />
 
       <Route element={<PublicOnly />}>
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/verify-email" element={<VerifyEmailPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route
+          path="/register"
+          element={<RegisterPage />}
+        />
+
+        <Route
+          path="/verify-email"
+          element={<VerifyEmailPage />}
+        />
+
+        <Route
+          path="/forgot-password"
+          element={<ForgotPasswordPage />}
+        />
+
+        <Route
+          path="/reset-password"
+          element={<ResetPasswordPage />}
+        />
       </Route>
 
-      <Route path="/forbidden" element={<ForbiddenPage />} />
+      <Route
+        path="/forbidden"
+        element={<ForbiddenPage />}
+      />
 
-      {/* Every signed-in page goes INSIDE its <Layout /> route, or it gets no header. */}
+      {/* Every signed-in page goes inside its Layout route. */}
+
       <Route element={<RequireAuth roles={['STUDENT']} />}>
         <Route element={<Layout />}>
           <Route
@@ -48,32 +75,53 @@ export default function App() {
                 description="Practice coding, update your profile and build your resume."
               >
                 <div className="flex flex-wrap gap-6">
-                  <Link to="/student/practice" className={linkClass}>
+                  <Link
+                    to="/student/practice"
+                    className={linkClass}
+                  >
                     Start coding practice
                   </Link>
 
-                  <Link to="/student/profile" className={linkClass}>
+                  <Link
+                    to="/student/profile"
+                    className={linkClass}
+                  >
                     Complete your profile
                   </Link>
 
-                  <Link to="/student/resume" className={linkClass}>
+                  <Link
+                    to="/student/resume"
+                    className={linkClass}
+                  >
                     Build your resume
                   </Link>
                 </div>
+
+                <ResumeDashboardCard />
               </RoleHome>
             }
           />
 
-          <Route path="/student/profile" element={<ProfilePage />} />
+          <Route
+            path="/student/profile"
+            element={<ProfilePage />}
+          />
 
-          <Route path="/student/practice" element={<PracticePage />} />
+          <Route
+            path="/student/practice"
+            element={<PracticePage />}
+          />
 
-          <Route path="/student/resume" element={<ResumePage />} />
-
+          <Route
+            path="/student/resume"
+            element={<ResumePage />}
+          />
         </Route>
       </Route>
 
-      <Route element={<RequireAuth roles={['INTERVIEWER']} />}>
+      <Route
+        element={<RequireAuth roles={['INTERVIEWER']} />}
+      >
         <Route element={<Layout />}>
           <Route
             path="/interviewer"
