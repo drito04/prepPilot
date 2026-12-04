@@ -11,7 +11,12 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { ExamCodingAllocation } from './pages/ExamCodingAllocation';
+import { AptitudeAttemptPage } from './pages/AptitudeAttemptPage';
+import { AptitudePage } from './pages/AptitudePage';
+import { AttemptCoding } from './pages/AttemptCoding';
 import { PracticePage } from './pages/PracticePage';
+import { CodingBank, ProblemEditor } from './pages/CodingBank';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { VerifyEmailPage } from './pages/VerifyEmailPage';
@@ -56,7 +61,12 @@ export default function App() {
             }
           />
           <Route path="/student/profile" element={<ProfilePage />} />
-          <Route path="/student/practice" element={<PracticePage />} />
+          <Route path="/student/practice" element={<CodingBank />} />
+          <Route path="/student/aptitude" element={<AptitudePage />} />
+          <Route path="/student/aptitude/attempts/:attemptId" element={<AptitudeAttemptPage />} />
+          <Route path="/student/attempts/:attemptId/coding" element={<AttemptCoding />} />
+          <Route path="/student/attempts/:attemptId/coding/:problemId" element={<PracticePage />} />
+          <Route path="/student/practice/:problemId" element={<PracticePage />} />
         </Route>
       </Route>
 
@@ -81,10 +91,15 @@ export default function App() {
             element={
               <RoleHome
                 title="Admin dashboard"
-                description="User management, the question bank and exam setup will appear here."
-              />
+                description="Manage placement preparation content."
+              ><Link className={linkClass} to="/admin/coding-problems">Coding problem bank</Link><Link className={linkClass + " ml-4"} to="/admin/coding-exams">Assign coding marks</Link></RoleHome>
             }
           />
+          <Route path="/admin/coding-exams" element={<ExamCodingAllocation />} />
+          <Route path="/admin/exams/:examId/coding" element={<ExamCodingAllocation />} />
+          <Route path="/admin/coding-problems" element={<CodingBank admin />} />
+          <Route path="/admin/coding-problems/new" element={<ProblemEditor />} />
+          <Route path="/admin/coding-problems/:id" element={<ProblemEditor />} />
         </Route>
       </Route>
 

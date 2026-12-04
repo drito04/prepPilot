@@ -1,5 +1,6 @@
 package com.prepPilot.core.controller;
 
+import com.prepPilot.core.model.CodeLanguage;
 import com.prepPilot.core.dto.StudentCodingProblemView;
 import com.prepPilot.core.security.AuthPrincipal;
 import com.prepPilot.core.service.CodingPracticeService;
@@ -21,7 +22,9 @@ import java.util.UUID;
 @PreAuthorize("hasRole('STUDENT')")
 public class CodingPracticeController {
     private final CodingPracticeService practice;
-    public record Attempt(@NotNull UUID problemId, @NotBlank @Size(max = 65536) String sourceCode) {}
+    public record Attempt(@NotNull UUID problemId, @NotBlank @Size(max = 65536) String sourceCode, CodeLanguage language) {
+        public Attempt { if (language == null) language = CodeLanguage.PYTHON; }
+    }
 
     @GetMapping("/coding-problems/{id}")
     public StudentCodingProblemView problem(@PathVariable UUID id) {
@@ -30,12 +33,12 @@ public class CodingPracticeController {
 
     @PostMapping("/coding/run")
     public CodingPracticeService.Result run(@Valid @RequestBody Attempt attempt) {
-        return practice.grade(attempt.problemId(), attempt.sourceCode(), false);
+        return practice.grade(attempt.problemId(), attempt.sourceCode(), attempt.language(), false);
     }
 
     @PostMapping("/coding/submit")
     public CodingPracticeService.Submission submit(@AuthenticationPrincipal AuthPrincipal user, @Valid @RequestBody Attempt attempt) {
-        return practice.submit(user.userId(), attempt.problemId(), attempt.sourceCode());
+        return practice.submit(user.userId(), attempt.problemId(), attempt.sourceCode(), attempt.language());
     }
 
     @GetMapping("/submissions")

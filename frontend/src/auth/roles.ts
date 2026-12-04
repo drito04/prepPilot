@@ -25,6 +25,7 @@ export function navFor(role: Role): NavItem[] {
         { to: '/student', label: 'Dashboard', end: true },
         { to: '/student/practice', label: 'Coding practice' },
         { to: '/student/profile', label: 'Profile' },
+        { to: '/student/aptitude', label: 'Aptitude' },
       ];
     case 'INTERVIEWER':
       return [{ to: '/interviewer', label: 'Dashboard', end: true }];

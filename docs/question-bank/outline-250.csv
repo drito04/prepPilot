@@ -1,0 +1,251 @@
+stableId,topic,difficulty,title,plannedVisibility,batch,status
+PP-COD-0001,Arrays,EASY,Sum of Array Elements,BOTH,1,PLANNED
+PP-COD-0002,Arrays,EASY,Maximum Array Element,BOTH,1,PLANNED
+PP-COD-0003,Arrays,EASY,Count Even Array Elements,BOTH,1,PLANNED
+PP-COD-0004,Arrays,EASY,Reverse an Array,BOTH,1,PLANNED
+PP-COD-0005,Arrays,EASY,Check Nondecreasing Order,BOTH,1,PLANNED
+PP-COD-0006,Arrays,EASY,Second Distinct Maximum,BOTH,2,PLANNED
+PP-COD-0007,Arrays,EASY,Move Zeros to End,BOTH,2,PLANNED
+PP-COD-0008,Arrays,MEDIUM,Rotate Array Right,BOTH,2,PLANNED
+PP-COD-0009,Arrays,MEDIUM,Merge Two Sorted Arrays,BOTH,2,PLANNED
+PP-COD-0010,Arrays,MEDIUM,Remove Duplicates from Sorted Array,BOTH,2,PLANNED
+PP-COD-0011,Arrays,MEDIUM,Missing Number from Zero to N,BOTH,2,PLANNED
+PP-COD-0012,Arrays,MEDIUM,Maximum Subarray Sum,BOTH,1,PLANNED
+PP-COD-0013,Arrays,MEDIUM,Maximum Circular Subarray Sum,BOTH,2,PLANNED
+PP-COD-0014,Arrays,MEDIUM,Product Except Self,BOTH,2,PLANNED
+PP-COD-0015,Arrays,MEDIUM,Equilibrium Index,BOTH,2,PLANNED
+PP-COD-0016,Arrays,MEDIUM,Range Sum Queries,BOTH,2,PLANNED
+PP-COD-0017,Arrays,MEDIUM,Longest Subarray with Sum K,BOTH,2,PLANNED
+PP-COD-0018,Arrays,MEDIUM,Count Subarrays with Sum K,BOTH,2,PLANNED
+PP-COD-0019,Arrays,MEDIUM,Maximum Fixed Window Sum,BOTH,2,PLANNED
+PP-COD-0020,Arrays,MEDIUM,Shortest Subarray with Sum at Least K,BOTH,2,PLANNED
+PP-COD-0021,Arrays,HARD,Trapped Rainwater,ASSESSMENT_ONLY,1,PLANNED
+PP-COD-0022,Arrays,HARD,Maximum Product Subarray,ASSESSMENT_ONLY,2,PLANNED
+PP-COD-0023,Arrays,HARD,Count Inversions,ASSESSMENT_ONLY,2,PLANNED
+PP-COD-0024,Arrays,HARD,Median of Two Sorted Arrays,ASSESSMENT_ONLY,2,PLANNED
+PP-COD-0025,Arrays,HARD,Smallest Missing Positive,ASSESSMENT_ONLY,2,PLANNED
+PP-COD-0026,Strings,EASY,Count Vowels,BOTH,1,PLANNED
+PP-COD-0027,Strings,EASY,Check Palindrome,BOTH,1,PLANNED
+PP-COD-0028,Strings,EASY,Reverse Word Order,BOTH,2,PLANNED
+PP-COD-0029,Strings,EASY,Longest Common Prefix,BOTH,2,PLANNED
+PP-COD-0030,Strings,EASY,Run Length Encoding,BOTH,2,PLANNED
+PP-COD-0031,Strings,EASY,Check Anagrams,BOTH,2,PLANNED
+PP-COD-0032,Strings,EASY,First Nonrepeating Character,BOTH,2,PLANNED
+PP-COD-0033,Strings,MEDIUM,Check Subsequence,BOTH,2,PLANNED
+PP-COD-0034,Strings,MEDIUM,Longest Unique Character Substring,BOTH,1,PLANNED
+PP-COD-0035,Strings,MEDIUM,Minimum Covering Window,BOTH,1,PLANNED
+PP-COD-0036,Strings,MEDIUM,Longest Palindromic Substring,BOTH,2,PLANNED
+PP-COD-0037,Strings,MEDIUM,Count Palindromic Substrings,BOTH,3,PLANNED
+PP-COD-0038,Strings,MEDIUM,Find All Pattern Occurrences,BOTH,3,PLANNED
+PP-COD-0039,Strings,MEDIUM,Smallest Rotation of a String,BOTH,3,PLANNED
+PP-COD-0040,Strings,MEDIUM,String Period Length,BOTH,3,PLANNED
+PP-COD-0041,Strings,MEDIUM,Decode Repeated Bracketed String,BOTH,3,PLANNED
+PP-COD-0042,Strings,MEDIUM,Compare Dotted Version Numbers,BOTH,3,PLANNED
+PP-COD-0043,Strings,MEDIUM,Add Large Decimal Integers,BOTH,3,PLANNED
+PP-COD-0044,Strings,MEDIUM,Multiply Large Decimal Integers,BOTH,3,PLANNED
+PP-COD-0045,Strings,MEDIUM,Remove K Digits for Minimum Number,BOTH,3,PLANNED
+PP-COD-0046,Strings,HARD,Group Shift Equivalent Strings,ASSESSMENT_ONLY,3,PLANNED
+PP-COD-0047,Strings,HARD,Count Distinct Subsequences of One String,ASSESSMENT_ONLY,3,PLANNED
+PP-COD-0048,Strings,HARD,Shortest Palindrome by Prepending,ASSESSMENT_ONLY,3,PLANNED
+PP-COD-0049,Strings,HARD,Wildcard Pattern Matching,ASSESSMENT_ONLY,3,PLANNED
+PP-COD-0050,Strings,HARD,Parse Signed Integer with Clamping,ASSESSMENT_ONLY,3,PLANNED
+PP-COD-0051,Hash Maps,EASY,Most Frequent Integer with Smallest Tie,BOTH,1,PLANNED
+PP-COD-0052,Hash Maps,EASY,Count Distinct Integers,BOTH,3,PLANNED
+PP-COD-0053,Hash Maps,EASY,Two Sum Indices with Lexicographic Tie,BOTH,1,PLANNED
+PP-COD-0054,Hash Maps,EASY,Multiset Intersection,BOTH,3,PLANNED
+PP-COD-0055,Hash Maps,EASY,First Repeated Integer,BOTH,3,PLANNED
+PP-COD-0056,Hash Maps,EASY,Group Anagrams,BOTH,3,PLANNED
+PP-COD-0057,Hash Maps,EASY,Longest Consecutive Integer Sequence,BOTH,1,PLANNED
+PP-COD-0058,Hash Maps,MEDIUM,Count Pairs with Difference K,BOTH,3,PLANNED
+PP-COD-0059,Hash Maps,MEDIUM,Count Equal XOR Triplets,BOTH,3,PLANNED
+PP-COD-0060,Hash Maps,MEDIUM,Count Zero Sum Subarrays,BOTH,3,PLANNED
+PP-COD-0061,Hash Maps,MEDIUM,Longest Balanced Binary Subarray,BOTH,3,PLANNED
+PP-COD-0062,Hash Maps,MEDIUM,Count Subarrays Divisible by K,BOTH,3,PLANNED
+PP-COD-0063,Hash Maps,MEDIUM,Distinct Counts in Every Window,BOTH,3,PLANNED
+PP-COD-0064,Hash Maps,MEDIUM,Longest Subarray with At Most K Distinct,BOTH,3,PLANNED
+PP-COD-0065,Hash Maps,MEDIUM,Count Subarrays with Exactly K Distinct,BOTH,4,PLANNED
+PP-COD-0066,Hash Maps,MEDIUM,Check Isomorphic Strings,BOTH,4,PLANNED
+PP-COD-0067,Hash Maps,MEDIUM,Match Word Pattern,BOTH,4,PLANNED
+PP-COD-0068,Hash Maps,MEDIUM,Find Duplicate File Contents,BOTH,4,PLANNED
+PP-COD-0069,Hash Maps,MEDIUM,Count Four Array Zero Sum Tuples,BOTH,4,PLANNED
+PP-COD-0070,Hash Maps,MEDIUM,Count Boomerang Point Triples,BOTH,4,PLANNED
+PP-COD-0071,Hash Maps,HARD,Find Repeated DNA Windows,ASSESSMENT_ONLY,4,PLANNED
+PP-COD-0072,Hash Maps,HARD,Longest Equal Zero One Two Subarray,ASSESSMENT_ONLY,4,PLANNED
+PP-COD-0073,Hash Maps,HARD,Count Pairs with Sum Divisible by K,ASSESSMENT_ONLY,4,PLANNED
+PP-COD-0074,Hash Maps,HARD,Design Frequency Stack Commands,ASSESSMENT_ONLY,4,PLANNED
+PP-COD-0075,Hash Maps,HARD,Design LRU Cache Commands,ASSESSMENT_ONLY,4,PLANNED
+PP-COD-0076,Sorting and Searching,EASY,Binary Search First Position,BOTH,1,PLANNED
+PP-COD-0077,Sorting and Searching,EASY,Lower and Upper Bounds,BOTH,4,PLANNED
+PP-COD-0078,Sorting and Searching,EASY,Integer Square Root,BOTH,4,PLANNED
+PP-COD-0079,Sorting and Searching,EASY,Search Insert Position,BOTH,4,PLANNED
+PP-COD-0080,Sorting and Searching,EASY,Find Peak in Unequal Adjacent Array,BOTH,4,PLANNED
+PP-COD-0081,Sorting and Searching,EASY,Search Rotated Distinct Array,BOTH,1,PLANNED
+PP-COD-0082,Sorting and Searching,EASY,Minimum in Rotated Array with Duplicates,BOTH,4,PLANNED
+PP-COD-0083,Sorting and Searching,MEDIUM,Find Single Element in Paired Sorted Array,BOTH,4,PLANNED
+PP-COD-0084,Sorting and Searching,MEDIUM,Kth Smallest in Sorted Matrix,BOTH,4,PLANNED
+PP-COD-0085,Sorting and Searching,MEDIUM,Kth Smallest Pair Distance,BOTH,4,PLANNED
+PP-COD-0086,Sorting and Searching,MEDIUM,Minimum Ship Capacity,BOTH,4,PLANNED
+PP-COD-0087,Sorting and Searching,MEDIUM,Minimum Eating Speed,BOTH,4,PLANNED
+PP-COD-0088,Sorting and Searching,MEDIUM,Maximize Minimum Stall Distance,BOTH,4,PLANNED
+PP-COD-0089,Sorting and Searching,MEDIUM,Minimum Largest Partition Sum,BOTH,4,PLANNED
+PP-COD-0090,Sorting and Searching,MEDIUM,Merge Overlapping Intervals,BOTH,4,PLANNED
+PP-COD-0091,Sorting and Searching,MEDIUM,Insert Interval,BOTH,4,PLANNED
+PP-COD-0092,Sorting and Searching,MEDIUM,Minimum Interval Removals,BOTH,5,PLANNED
+PP-COD-0093,Sorting and Searching,MEDIUM,Minimum Meeting Rooms,BOTH,5,PLANNED
+PP-COD-0094,Sorting and Searching,MEDIUM,Count Smaller Elements to Right,BOTH,5,PLANNED
+PP-COD-0095,Sorting and Searching,MEDIUM,Sort Three Color Values,BOTH,5,PLANNED
+PP-COD-0096,Sorting and Searching,HARD,Largest Concatenated Number,ASSESSMENT_ONLY,5,PLANNED
+PP-COD-0097,Sorting and Searching,HARD,Sort Records by Multiple Keys,ASSESSMENT_ONLY,5,PLANNED
+PP-COD-0098,Sorting and Searching,HARD,K Closest Values to Target,ASSESSMENT_ONLY,5,PLANNED
+PP-COD-0099,Sorting and Searching,HARD,Smallest Range Covering Sorted Lists,ASSESSMENT_ONLY,1,PLANNED
+PP-COD-0100,Sorting and Searching,HARD,Weighted Interval Scheduling,ASSESSMENT_ONLY,5,PLANNED
+PP-COD-0101,Recursion,EASY,Factorial Modulo M,BOTH,1,PLANNED
+PP-COD-0102,Recursion,EASY,Fast Modular Exponentiation,BOTH,5,PLANNED
+PP-COD-0103,Recursion,EASY,Recursive Digit Sum,BOTH,5,PLANNED
+PP-COD-0104,Recursion,EASY,Generate Binary Strings without Adjacent Ones,BOTH,5,PLANNED
+PP-COD-0105,Recursion,MEDIUM,Generate Balanced Parentheses,BOTH,1,PLANNED
+PP-COD-0106,Recursion,MEDIUM,Generate Unique Subsets,BOTH,5,PLANNED
+PP-COD-0107,Recursion,MEDIUM,Generate Unique Permutations,BOTH,5,PLANNED
+PP-COD-0108,Recursion,MEDIUM,Combinations of K from N,BOTH,5,PLANNED
+PP-COD-0109,Recursion,MEDIUM,Combination Sum with Reuse,BOTH,5,PLANNED
+PP-COD-0110,Recursion,MEDIUM,Combination Sum without Reuse,BOTH,5,PLANNED
+PP-COD-0111,Recursion,MEDIUM,N Queens Solution Count,BOTH,5,PLANNED
+PP-COD-0112,Recursion,MEDIUM,Sudoku Unique Solution,BOTH,5,PLANNED
+PP-COD-0113,Recursion,MEDIUM,Word Search in Grid,BOTH,5,PLANNED
+PP-COD-0114,Recursion,MEDIUM,Restore IPv4 Addresses,BOTH,5,PLANNED
+PP-COD-0115,Recursion,MEDIUM,Palindrome Partition Enumeration,BOTH,5,PLANNED
+PP-COD-0116,Recursion,MEDIUM,Kth Permutation of One to N,BOTH,5,PLANNED
+PP-COD-0117,Recursion,MEDIUM,Rat Maze Simple Path Count,BOTH,5,PLANNED
+PP-COD-0118,Recursion,MEDIUM,Knight Tour Existence on Small Board,BOTH,5,PLANNED
+PP-COD-0119,Recursion,MEDIUM,Partition into K Equal Sum Subsets,BOTH,5,PLANNED
+PP-COD-0120,Recursion,MEDIUM,Matchsticks Form Square,BOTH,6,PLANNED
+PP-COD-0121,Recursion,HARD,Expression Operators for Target,ASSESSMENT_ONLY,6,PLANNED
+PP-COD-0122,Recursion,HARD,Minimum Invalid Parenthesis Removal,ASSESSMENT_ONLY,6,PLANNED
+PP-COD-0123,Recursion,HARD,Word Break Sentence Enumeration,ASSESSMENT_ONLY,6,PLANNED
+PP-COD-0124,Recursion,HARD,Beautiful Arrangement Count,ASSESSMENT_ONLY,6,PLANNED
+PP-COD-0125,Recursion,HARD,Maximum Unique Split of String,ASSESSMENT_ONLY,6,PLANNED
+PP-COD-0126,Dynamic Programming,EASY,Climbing Stairs Count,BOTH,1,PLANNED
+PP-COD-0127,Dynamic Programming,EASY,Minimum Stair Cost,BOTH,6,PLANNED
+PP-COD-0128,Dynamic Programming,EASY,Maximum Nonadjacent Sum,BOTH,6,PLANNED
+PP-COD-0129,Dynamic Programming,EASY,Minimum Coins for Amount,BOTH,1,PLANNED
+PP-COD-0130,Dynamic Programming,EASY,Count Unordered Coin Combinations,BOTH,6,PLANNED
+PP-COD-0131,Dynamic Programming,EASY,Zero One Knapsack,BOTH,6,PLANNED
+PP-COD-0132,Dynamic Programming,EASY,Unbounded Knapsack,BOTH,6,PLANNED
+PP-COD-0133,Dynamic Programming,MEDIUM,Equal Sum Bipartition,BOTH,6,PLANNED
+PP-COD-0134,Dynamic Programming,MEDIUM,Subset Sum Count,BOTH,6,PLANNED
+PP-COD-0135,Dynamic Programming,MEDIUM,Longest Increasing Subsequence Length,BOTH,6,PLANNED
+PP-COD-0136,Dynamic Programming,MEDIUM,Number of Longest Increasing Subsequences,BOTH,6,PLANNED
+PP-COD-0137,Dynamic Programming,MEDIUM,Longest Common Subsequence Length,BOTH,6,PLANNED
+PP-COD-0138,Dynamic Programming,MEDIUM,Edit Distance,BOTH,6,PLANNED
+PP-COD-0139,Dynamic Programming,MEDIUM,Grid Path Count with Obstacles,BOTH,6,PLANNED
+PP-COD-0140,Dynamic Programming,MEDIUM,Minimum Grid Path Sum,BOTH,6,PLANNED
+PP-COD-0141,Dynamic Programming,MEDIUM,Maximum Falling Path Sum,BOTH,6,PLANNED
+PP-COD-0142,Dynamic Programming,MEDIUM,Triangle Minimum Path Sum,BOTH,6,PLANNED
+PP-COD-0143,Dynamic Programming,MEDIUM,Rod Cutting Maximum Revenue,BOTH,6,PLANNED
+PP-COD-0144,Dynamic Programming,MEDIUM,Matrix Chain Minimum Multiplications,BOTH,6,PLANNED
+PP-COD-0145,Dynamic Programming,MEDIUM,Burst Balloons Maximum Coins,BOTH,6,PLANNED
+PP-COD-0146,Dynamic Programming,HARD,Egg Drop Minimum Trials,ASSESSMENT_ONLY,6,PLANNED
+PP-COD-0147,Dynamic Programming,HARD,Stock Profit with Cooldown,ASSESSMENT_ONLY,7,PLANNED
+PP-COD-0148,Dynamic Programming,HARD,Stock Profit with K Transactions,ASSESSMENT_ONLY,7,PLANNED
+PP-COD-0149,Dynamic Programming,HARD,Distinct Target Subsequence Count,ASSESSMENT_ONLY,7,PLANNED
+PP-COD-0150,Dynamic Programming,HARD,Minimum Palindrome Partition Cuts,ASSESSMENT_ONLY,7,PLANNED
+PP-COD-0151,Graphs,EASY,Undirected Connected Component Count,BOTH,1,PLANNED
+PP-COD-0152,Graphs,EASY,Unweighted Shortest Path,BOTH,7,PLANNED
+PP-COD-0153,Graphs,EASY,Detect Undirected Cycle,BOTH,7,PLANNED
+PP-COD-0154,Graphs,EASY,Detect Directed Cycle,BOTH,7,PLANNED
+PP-COD-0155,Graphs,MEDIUM,Lexicographically Smallest Topological Order,BOTH,7,PLANNED
+PP-COD-0156,Graphs,MEDIUM,Bipartite Graph Check,BOTH,7,PLANNED
+PP-COD-0157,Graphs,MEDIUM,Shortest Weighted Nonnegative Paths,BOTH,7,PLANNED
+PP-COD-0158,Graphs,MEDIUM,Shortest Paths with Negative Edges,BOTH,7,PLANNED
+PP-COD-0159,Graphs,MEDIUM,All Pairs Shortest Paths,BOTH,7,PLANNED
+PP-COD-0160,Graphs,MEDIUM,Minimum Spanning Forest Weight,BOTH,7,PLANNED
+PP-COD-0161,Graphs,MEDIUM,Strongly Connected Component Labels,BOTH,7,PLANNED
+PP-COD-0162,Graphs,MEDIUM,Critical Bridges,BOTH,7,PLANNED
+PP-COD-0163,Graphs,MEDIUM,Articulation Vertices,BOTH,7,PLANNED
+PP-COD-0164,Graphs,MEDIUM,Shortest Word Transformation Length,BOTH,7,PLANNED
+PP-COD-0165,Graphs,MEDIUM,Number of Islands,BOTH,7,PLANNED
+PP-COD-0166,Graphs,MEDIUM,Multi Source Grid Infection Time,BOTH,7,PLANNED
+PP-COD-0167,Graphs,MEDIUM,Nearest Zero Grid Distances,BOTH,7,PLANNED
+PP-COD-0168,Graphs,MEDIUM,Minimum Effort Grid Path,BOTH,7,PLANNED
+PP-COD-0169,Graphs,MEDIUM,Count Shortest Positive Weight Paths,BOTH,7,PLANNED
+PP-COD-0170,Graphs,MEDIUM,Network Connection Operations,BOTH,7,PLANNED
+PP-COD-0171,Graphs,HARD,Redundant Undirected Edge,ASSESSMENT_ONLY,7,PLANNED
+PP-COD-0172,Graphs,HARD,Alien Alphabet Order with Tie Rule,ASSESSMENT_ONLY,7,PLANNED
+PP-COD-0173,Graphs,HARD,Cheapest Flight with Stop Limit,ASSESSMENT_ONLY,8,PLANNED
+PP-COD-0174,Graphs,HARD,Maximum Network Flow,ASSESSMENT_ONLY,8,PLANNED
+PP-COD-0175,Graphs,HARD,Euler Trail in Directed Graph,ASSESSMENT_ONLY,8,PLANNED
+PP-COD-0176,Trees,EASY,Binary Tree Inorder Traversal,BOTH,1,PLANNED
+PP-COD-0177,Trees,EASY,Binary Tree Level Order,BOTH,8,PLANNED
+PP-COD-0178,Trees,EASY,Binary Tree Maximum Depth,BOTH,8,PLANNED
+PP-COD-0179,Trees,EASY,Binary Tree Leaf Count,BOTH,8,PLANNED
+PP-COD-0180,Trees,MEDIUM,Check Symmetric Binary Tree,BOTH,8,PLANNED
+PP-COD-0181,Trees,MEDIUM,Binary Tree Diameter in Edges,BOTH,8,PLANNED
+PP-COD-0182,Trees,MEDIUM,Check Height Balanced Tree,BOTH,8,PLANNED
+PP-COD-0183,Trees,MEDIUM,Binary Tree Right View,BOTH,8,PLANNED
+PP-COD-0184,Trees,MEDIUM,Binary Tree Zigzag Levels,BOTH,8,PLANNED
+PP-COD-0185,Trees,MEDIUM,Root to Leaf Target Sum,BOTH,8,PLANNED
+PP-COD-0186,Trees,MEDIUM,Count Downward Target Sum Paths,BOTH,8,PLANNED
+PP-COD-0187,Trees,MEDIUM,Binary Tree Maximum Path Sum,BOTH,8,PLANNED
+PP-COD-0188,Trees,MEDIUM,Lowest Common Ancestor by Node ID,BOTH,8,PLANNED
+PP-COD-0189,Trees,MEDIUM,Validate Binary Search Tree,BOTH,8,PLANNED
+PP-COD-0190,Trees,MEDIUM,Kth Smallest in BST,BOTH,8,PLANNED
+PP-COD-0191,Trees,MEDIUM,BST Predecessor and Successor,BOTH,8,PLANNED
+PP-COD-0192,Trees,MEDIUM,Rebuild Tree from Preorder and Inorder,BOTH,8,PLANNED
+PP-COD-0193,Trees,MEDIUM,Binary Tree Serialization Round Trip,BOTH,8,PLANNED
+PP-COD-0194,Trees,MEDIUM,Flatten Tree to Preorder IDs,BOTH,8,PLANNED
+PP-COD-0195,Trees,MEDIUM,Tree Distance Queries,BOTH,8,PLANNED
+PP-COD-0196,Trees,HARD,Subtree Sum Queries with Updates,ASSESSMENT_ONLY,8,PLANNED
+PP-COD-0197,Trees,HARD,Tree Minimum Vertex Cover,ASSESSMENT_ONLY,8,PLANNED
+PP-COD-0198,Trees,HARD,Sum of Distances from Every Node,ASSESSMENT_ONLY,8,PLANNED
+PP-COD-0199,Trees,HARD,Trie Prefix Count Commands,ASSESSMENT_ONLY,9,PLANNED
+PP-COD-0200,Trees,HARD,Maximum XOR Pair via Binary Trie,ASSESSMENT_ONLY,9,PLANNED
+PP-COD-0201,Stacks and Queues,EASY,Validate Bracket Sequence,BOTH,1,PLANNED
+PP-COD-0202,Stacks and Queues,EASY,Evaluate Postfix Expression,BOTH,9,PLANNED
+PP-COD-0203,Stacks and Queues,EASY,Next Greater Element Right,BOTH,9,PLANNED
+PP-COD-0204,Stacks and Queues,EASY,Previous Smaller Element Left,BOTH,9,PLANNED
+PP-COD-0205,Stacks and Queues,EASY,Stock Span,BOTH,9,PLANNED
+PP-COD-0206,Stacks and Queues,EASY,Daily Warmer Temperature Distance,BOTH,9,PLANNED
+PP-COD-0207,Stacks and Queues,EASY,Sliding Window Maximum,BOTH,9,PLANNED
+PP-COD-0208,Stacks and Queues,MEDIUM,Largest Histogram Rectangle,BOTH,9,PLANNED
+PP-COD-0209,Stacks and Queues,MEDIUM,Maximal Ones Rectangle,BOTH,9,PLANNED
+PP-COD-0210,Stacks and Queues,MEDIUM,Queue Using Two Stacks Commands,BOTH,9,PLANNED
+PP-COD-0211,Stacks and Queues,MEDIUM,Stack Using Queues Commands,BOTH,9,PLANNED
+PP-COD-0212,Stacks and Queues,MEDIUM,Minimum Stack Commands,BOTH,9,PLANNED
+PP-COD-0213,Stacks and Queues,MEDIUM,Circular Queue Commands,BOTH,9,PLANNED
+PP-COD-0214,Stacks and Queues,MEDIUM,Simplify Absolute Unix Path,BOTH,9,PLANNED
+PP-COD-0215,Stacks and Queues,MEDIUM,Asteroid Collision Survivors,BOTH,9,PLANNED
+PP-COD-0216,Stacks and Queues,MEDIUM,Remove Adjacent Groups of K,BOTH,9,PLANNED
+PP-COD-0217,Stacks and Queues,MEDIUM,Decode Backspace String Equality,BOTH,9,PLANNED
+PP-COD-0218,Stacks and Queues,MEDIUM,First Nonrepeating Character Stream,BOTH,9,PLANNED
+PP-COD-0219,Stacks and Queues,MEDIUM,Reverse First K Queue Entries,BOTH,9,PLANNED
+PP-COD-0220,Stacks and Queues,MEDIUM,Generate First N Binary Numbers,BOTH,9,PLANNED
+PP-COD-0221,Stacks and Queues,HARD,Task Scheduler Minimum Slots,ASSESSMENT_ONLY,9,PLANNED
+PP-COD-0222,Stacks and Queues,HARD,Minimum Deque Window Range,ASSESSMENT_ONLY,9,PLANNED
+PP-COD-0223,Stacks and Queues,HARD,Basic Arithmetic Expression Evaluation,ASSESSMENT_ONLY,9,PLANNED
+PP-COD-0224,Stacks and Queues,HARD,Validate Stack Push Pop Sequences,ASSESSMENT_ONLY,9,PLANNED
+PP-COD-0225,Stacks and Queues,HARD,Shortest Unsorted Continuous Segment,ASSESSMENT_ONLY,10,PLANNED
+PP-COD-0226,Basic Arithmetic,EASY,Sum of Two Integers,BOTH,1,PLANNED
+PP-COD-0227,Basic Arithmetic,EASY,Greatest Common Divisor,BOTH,10,PLANNED
+PP-COD-0228,Basic Arithmetic,EASY,Least Common Multiple,BOTH,10,PLANNED
+PP-COD-0229,Basic Arithmetic,EASY,Prime Number Check,BOTH,10,PLANNED
+PP-COD-0230,Basic Arithmetic,EASY,Count Primes up to N,BOTH,10,PLANNED
+PP-COD-0231,Basic Arithmetic,EASY,Prime Factorization,BOTH,10,PLANNED
+PP-COD-0232,Basic Arithmetic,EASY,Divisor Count,BOTH,10,PLANNED
+PP-COD-0233,Basic Arithmetic,MEDIUM,Trailing Zeros in Factorial,BOTH,10,PLANNED
+PP-COD-0234,Basic Arithmetic,MEDIUM,Binomial Coefficient Modulo Prime,BOTH,10,PLANNED
+PP-COD-0235,Basic Arithmetic,MEDIUM,Modular Multiplicative Inverse,BOTH,10,PLANNED
+PP-COD-0236,Basic Arithmetic,MEDIUM,Chinese Remainder for Coprime Moduli,BOTH,10,PLANNED
+PP-COD-0237,Basic Arithmetic,MEDIUM,Count Set Bits,BOTH,10,PLANNED
+PP-COD-0238,Basic Arithmetic,MEDIUM,Single Number with Other Values Tripled,BOTH,10,PLANNED
+PP-COD-0239,Basic Arithmetic,MEDIUM,Two Unique Numbers among Pairs,BOTH,10,PLANNED
+PP-COD-0240,Basic Arithmetic,MEDIUM,XOR from L to R,BOTH,10,PLANNED
+PP-COD-0241,Basic Arithmetic,MEDIUM,Power of Two Check,BOTH,10,PLANNED
+PP-COD-0242,Basic Arithmetic,MEDIUM,Reverse Fixed Width Bits,BOTH,10,PLANNED
+PP-COD-0243,Basic Arithmetic,MEDIUM,Total Set Bits from One to N,BOTH,10,PLANNED
+PP-COD-0244,Basic Arithmetic,MEDIUM,Josephus Survivor,BOTH,10,PLANNED
+PP-COD-0245,Basic Arithmetic,MEDIUM,Nth Digit of Concatenated Positive Integers,BOTH,10,PLANNED
+PP-COD-0246,Basic Arithmetic,HARD,Fraction to Repeating Decimal,ASSESSMENT_ONLY,10,PLANNED
+PP-COD-0247,Basic Arithmetic,HARD,Integer Lattice Points on Segment,ASSESSMENT_ONLY,10,PLANNED
+PP-COD-0248,Basic Arithmetic,HARD,Polygon Twice Signed Area,ASSESSMENT_ONLY,10,PLANNED
+PP-COD-0249,Basic Arithmetic,HARD,Segment Intersection Including Endpoints,ASSESSMENT_ONLY,10,PLANNED
+PP-COD-0250,Basic Arithmetic,HARD,Count Numbers with Digit Sum S,ASSESSMENT_ONLY,10,PLANNED
