@@ -1,0 +1,18 @@
+package com.prepPilot.core.dto;
+
+import com.prepPilot.core.model.ExamAttemptStatus;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+public record AptitudeAttemptResponse(UUID attemptId, UUID examId, ExamAttemptStatus status,
+                                      Instant startedAt, Instant expiresAt, Instant serverTime,
+                                      List<StudentQuestionView> questions, String candidateName,
+                                      long remainingSeconds, List<AptitudeQuestionProgress> progress,
+                                      Instant finalizedAt, Integer score, int maxScore,
+                                      ExamType examType) {
+    public enum ExamType {
+        TEST, PRACTICE
+    }
+}

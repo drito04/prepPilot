@@ -6,6 +6,8 @@ import { useAuth } from './auth/useAuth';
 import { Layout } from './components/Layout';
 import { linkClass } from './components/linkStyles';
 import { RoleHome } from './components/RoleHome';
+import { AptitudeAttemptPage } from './pages/AptitudeAttemptPage';
+import { AptitudePage } from './pages/AptitudePage';
 import { ForbiddenPage } from './pages/ForbiddenPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
@@ -57,6 +59,8 @@ export default function App() {
           />
           <Route path="/student/profile" element={<ProfilePage />} />
           <Route path="/student/practice" element={<PracticePage />} />
+          <Route path="/student/aptitude" element={<AptitudePage />} />
+          <Route path="/student/aptitude/attempts/:attemptId" element={<AptitudeAttemptPage />} />
         </Route>
       </Route>
 
