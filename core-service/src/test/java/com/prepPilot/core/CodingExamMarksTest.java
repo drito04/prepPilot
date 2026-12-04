@@ -68,6 +68,8 @@ class CodingExamMarksTest {
         var finalized = aptitude.submit(attempt,userId);
         assertThat(finalized.score()).isEqualByComparingTo("9");
         assertThat(finalized.maxScore()).isEqualTo(13);
+        assertThat(jdbc.queryForObject("SELECT status FROM exam_attempts WHERE id=?", String.class, attempt))
+                .isEqualTo("SUBMITTED");
         assertThatThrownBy(() -> exams.submit(user,attempt,problem,answer)).isInstanceOf(ApiException.class);
         verify(judge,times(2)).gradeAssessment(problem,answer.sourceCode(),answer.language(),true);
     }

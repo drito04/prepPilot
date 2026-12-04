@@ -228,6 +228,9 @@ public class AptitudeExamService {
             attempt.setScore(java.math.BigDecimal.valueOf(score).add(coding));
             attempt.setFinalizedAt(now);
             attempt.setStatus(expired ? ExamAttemptStatus.EXPIRED : ExamAttemptStatus.SUBMITTED);
+            // Coding admission reads through JDBC, which does not flush JPA changes.
+            // Make the closed state visible inside this transaction as well as after commit.
+            attempts.flush();
         }
 
         List<AptitudeQuestionProgress> progress = new ArrayList<>();
