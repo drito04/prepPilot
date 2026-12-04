@@ -3,7 +3,7 @@ import { useParams } from 'react-router';
 import { request } from '../api/client';
 import { Button } from '../components/Button';
 
-interface Problem { id: string; title: string; active: boolean }
+interface Problem { id: string; title: string; active: boolean; visibility: 'PRACTICE' | 'ASSESSMENT_ONLY' | 'BOTH' }
 export function ExamCodingAllocation() {
   const { examId: routeId } = useParams();
   const [examId, setExamId] = useState(routeId ?? '');
@@ -20,10 +20,10 @@ export function ExamCodingAllocation() {
     }).catch(err => { if (current) setMessage(err.message); });
     request<Problem[]>('/api/admin/coding-problems').then(rows => {
       if (current) {
-        const active = rows.filter(p => p.active);
+        const active = rows.filter(p => p.active && p.visibility !== 'PRACTICE');
         setProblems(active);
         setProblemId(active[0]?.id ?? '');
-        if (!active.length) setMessage('Add an active coding problem to the bank first.');
+        if (!active.length) setMessage('Add an active assessment-only or both-use problem to the bank first.');
       }
     }).catch(err => { if (current) setMessage(err.message); });
     return () => { current = false; };

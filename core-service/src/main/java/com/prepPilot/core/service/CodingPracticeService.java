@@ -30,18 +30,34 @@ public class CodingPracticeService {
     public record Result(String verdict, int testsPassed, int testsTotal, List<Sample> samples, Integer runtimeMs, String compileOutput) {}
     public record Submission(UUID id, String verdict, int testsPassed, int testsTotal, OffsetDateTime createdAt, CodeLanguage language, Integer runtimeMs, String compileOutput) {}
 
-    private CodingProblem active(UUID id) {
+    private CodingProblem active(UUID id, boolean assessment) {
         return problems.findWithTestCasesById(id).filter(CodingProblem::isActive)
+                .filter(p -> assessment
+                        ? p.getVisibility() != com.prepPilot.core.model.ProblemVisibility.PRACTICE
+                        : p.getVisibility() != com.prepPilot.core.model.ProblemVisibility.ASSESSMENT_ONLY)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Coding problem not found"));
     }
 
-    public StudentCodingProblemView problem(UUID id) { return StudentCodingProblemView.from(active(id)); }
+    public StudentCodingProblemView problem(UUID id) { return StudentCodingProblemView.from(active(id, false)); }
+
+    // Call only after the controller verifies ownership, allocation and attempt status.
+    public StudentCodingProblemView assessmentProblem(UUID id) {
+        return StudentCodingProblemView.from(active(id, true));
+    }
+
+    public Result gradeAssessment(UUID id, String source, CodeLanguage language, boolean submit) {
+        return grade(id, source, language, submit, true);
+    }
 
     public Result grade(UUID id, String source, CodeLanguage language, boolean submit) {
+        return grade(id, source, language, submit, false);
+    }
+
+    private Result grade(UUID id, String source, CodeLanguage language, boolean submit, boolean assessment) {
         if (source.getBytes(StandardCharsets.UTF_8).length > 65536) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Source exceeds 64 KiB");
         }
-        var problem = active(id);
+        var problem = active(id, assessment);
         if (!slots.tryAcquire()) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "All runners are busy. Please retry.");
         }
@@ -92,6 +108,7 @@ public class CodingPracticeService {
     }
 
     public List<Submission> history(UUID user, UUID problem) {
+        active(problem, false);
         return jdbc.query("""
                 SELECT id, verdict, tests_passed, tests_total, created_at, language, runtime_ms, compile_output FROM code_submissions
                 WHERE user_id = ? AND problem_id = ? AND attempt_id IS NULL ORDER BY created_at DESC, id DESC LIMIT 100

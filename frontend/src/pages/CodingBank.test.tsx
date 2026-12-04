@@ -15,13 +15,15 @@ it('saves cases with the admin-selected visibility and preserves multiline input
   await user.type(screen.getByLabelText('Statement'), 'Print the number of input lines.');
   await user.click(screen.getByRole('button', { name: 'Save problem' }));
   expect(screen.getByText('An active problem needs a visible sample and a hidden test.')).toBeInTheDocument();
+  expect(screen.getByLabelText('Question visibility')).toHaveValue('BOTH');
+  await user.selectOptions(screen.getByLabelText('Question visibility'), 'ASSESSMENT_ONLY');
   await user.click(screen.getAllByLabelText('Visible sample')[0]);
   await user.type(screen.getAllByLabelText('Input')[0], 'a{Enter}b');
   await user.type(screen.getAllByLabelText('Expected output')[0], '2');
   fetchMock.mockResolvedValueOnce(jsonResponse(201, 'p1'));
   await user.click(screen.getByRole('button', { name: 'Save problem' }));
   expect(await screen.findByText('Count lines saved')).toBeInTheDocument();
-  expect(sentJson(fetchMock, 1)).toMatchObject({ cases: [
+  expect(sentJson(fetchMock, 1)).toMatchObject({ visibility: 'ASSESSMENT_ONLY', cases: [
     { input: 'a\nb', expectedOutput: '2', hidden: false }, { input: '', expectedOutput: '', hidden: true },
   ] });
 });

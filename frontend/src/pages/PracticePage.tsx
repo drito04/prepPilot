@@ -56,7 +56,7 @@ function Practice({draftKey, problemId, attemptId}: {attemptId?: string;draftKey
   useEffect(() => {
     let active = true;
     Promise.all([
-      request<Problem>('/api/coding-problems/' + problemId),
+      request<Problem>(examApi ?? '/api/coding-problems/' + problemId),
       request<Submission[]>(examApi ? examApi + '/history' : '/api/submissions?problemId=' + problemId),
     ]).then(([loaded, entries]) => {
       if (active) { setProblem(loaded); setHistory(entries); }

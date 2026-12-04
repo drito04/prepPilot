@@ -29,7 +29,7 @@ public class CodingProblemBankController {
     public record Case(@NotNull String input, @NotNull String expectedOutput, @NotNull Boolean hidden) {}
     public record Form(@NotNull UUID topicId, @NotBlank @Size(max=200) String title, @NotBlank String statement,
                        String constraints, @NotNull Difficulty difficulty, @Min(100) @Max(10000) int timeLimitMs,
-                       @Min(16) @Max(512) int memoryLimitMb, @NotNull Boolean active,
+                       @Min(16) @Max(512) int memoryLimitMb, @NotNull Boolean active, ProblemVisibility visibility,
                        @NotNull List<@NotNull @Valid Case> cases) {}
     public record TopicOption(UUID id, String name) {}
 
@@ -60,7 +60,7 @@ public class CodingProblemBankController {
     public Form detail(@PathVariable UUID id) {
         var p = find(id);
         return new Form(p.getTopicId(), p.getTitle(), p.getStatement(), p.getConstraintsText(),
-                p.getDifficulty(), p.getTimeLimitMs(), p.getMemoryLimitMb(), p.isActive(),
+                p.getDifficulty(), p.getTimeLimitMs(), p.getMemoryLimitMb(), p.isActive(), p.getVisibility(),
                 p.getTestCases().stream().map(t -> new Case(t.getInputData(), t.getExpectedOutput(), t.isHidden())).toList());
     }
 
@@ -98,6 +98,8 @@ public class CodingProblemBankController {
         p.setTimeLimitMs(form.timeLimitMs());
         p.setMemoryLimitMb(form.memoryLimitMb());
         p.setActive(form.active());
+        // Old clients retain the current setting; new entities default to BOTH.
+        if (form.visibility() != null) p.setVisibility(form.visibility());
         int order = 0;
         for (Case item : form.cases()) {
             if (item.input().getBytes(StandardCharsets.UTF_8).length > 65536 ||

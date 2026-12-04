@@ -9,12 +9,22 @@ Admin requests require an admin token. Student requests require a student token.
 | POST | /api/admin/coding-problems | Creates the problem and its test cases, returning its UUID with HTTP 201 |
 | GET | /api/admin/coding-problems/{id} | Editable problem with every test case |
 | PUT | /api/admin/coding-problems/{id} | Replaces the problem fields and ordered cases in one transaction, returning its UUID |
-| GET | /api/coding-problems | Active summaries, optionally filtered by topicId and difficulty |
-| GET | /api/coding-problems/{id} | Active problem with visible samples and a count of hidden cases |
+| GET | /api/coding-problems | Active PRACTICE/BOTH summaries, optionally filtered by topicId and difficulty |
+| GET | /api/coding-problems/{id} | Active practice-eligible problem with visible samples and a count of hidden cases |
 
 The create and update body contains topicId, title, statement, constraints, difficulty (EASY, MEDIUM, HARD), timeLimitMs (100–10000), memoryLimitMb (16–512), active, and cases. Each case has input and expectedOutput strings (up to 64 KiB each) and a hidden boolean. Case order matches the submitted list. Active problems require at least one visible sample and one hidden case.
 
 To archive or restore, save the form with active set to false or true. Existing submissions keep their original verdict and counts.
+
+## Question visibility
+
+Admin create/update bodies also accept `visibility`: `PRACTICE`, `ASSESSMENT_ONLY`, or `BOTH`. Admin detail and problem summaries return it. Omitting it on create defaults to BOTH; omitting it on update preserves the existing value. V11 gives every existing problem BOTH to preserve its current uses.
+
+Assessment-only problems return 404 through practice detail, Run, Submit, and practice history. They are excluded from the student practice list. Practice-only problems cannot be allocated to exams or used through exam detail/Run/Submit. Archived problems cannot be opened or executed through either flow.
+
+Exam editors load a problem through `GET /api/attempts/{attemptId}/coding/{problemId}`. This requires the signed-in student's own, unexpired IN_PROGRESS attempt and a matching exam allocation; it exposes only visible samples. Exam Run/Submit perform the same attempt checks before assessment grading. Changing bank visibility affects current rounds until publication snapshots are implemented.
+
+See [live visibility verification](question-bank/verify-visibility.md) for startup, UI and Postman checks.
 
 ## Editor and execution
 

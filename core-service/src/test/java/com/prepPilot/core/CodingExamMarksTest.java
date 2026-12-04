@@ -52,7 +52,7 @@ class CodingExamMarksTest {
                 WHERE q.source_key='apt_001' AND o.is_correct
                 """,attempt);
         var answer = new CodingExamController.Answer("print(1)", CodeLanguage.PYTHON);
-        when(judge.grade(problem,answer.sourceCode(),answer.language(),true)).thenReturn(
+        when(judge.gradeAssessment(problem,answer.sourceCode(),answer.language(),true)).thenReturn(
                 new CodingPracticeService.Result("WRONG_ANSWER",2,3,List.of(),1,null),
                 new CodingPracticeService.Result("WRONG_ANSWER",1,3,List.of(),1,null));
         assertThat(exams.submit(user,attempt,problem,answer).awardedMarks()).isEqualByComparingTo("8");
@@ -69,6 +69,6 @@ class CodingExamMarksTest {
         assertThat(finalized.score()).isEqualByComparingTo("9");
         assertThat(finalized.maxScore()).isEqualTo(13);
         assertThatThrownBy(() -> exams.submit(user,attempt,problem,answer)).isInstanceOf(ApiException.class);
-        verify(judge,times(2)).grade(problem,answer.sourceCode(),answer.language(),true);
+        verify(judge,times(2)).gradeAssessment(problem,answer.sourceCode(),answer.language(),true);
     }
 }

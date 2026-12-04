@@ -9,12 +9,14 @@ import { Button } from '../components/Button';
 const adminPath = '/admin/coding-problems';
 const adminApi = '/api' + adminPath;
 const levels = ['EASY', 'MEDIUM', 'HARD'];
-interface Summary { id: string; title: string; topic: string; difficulty: string; active: boolean }
+const visibilityLabels = { PRACTICE: 'Practice', ASSESSMENT_ONLY: 'Assessment only', BOTH: 'Both' };
+type Visibility = keyof typeof visibilityLabels;
+interface Summary { id: string; title: string; topic: string; difficulty: string; active: boolean; visibility: Visibility }
 interface Topic { id: string; name: string }
 interface Test { input: string; expectedOutput: string; hidden: boolean }
 interface Form {
   title: string; statement: string; constraints: string | null; topicId: string; difficulty: string;
-  timeLimitMs: number; memoryLimitMb: number; active: boolean; cases: Test[];
+  timeLimitMs: number; memoryLimitMb: number; active: boolean; visibility: Visibility; cases: Test[];
 }
 function emptyCase(): Test { return { input: '', expectedOutput: '', hidden: true }; }
 
@@ -51,7 +53,7 @@ export function CodingBank({ admin = false }: { admin?: boolean }) {
       {rows?.length ? <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
         {rows.map(p => <li key={p.id} className="p-4"><Link className={linkClass}
           to={(admin ? adminPath : '/student/practice') + '/' + p.id}>{p.title}</Link>
-          <p className="text-sm text-slate-600">{p.topic} · {p.difficulty}{admin && (p.active ? ' · Active' : ' · Archived')}</p></li>)}
+          <p className="text-sm text-slate-600">{p.topic} · {p.difficulty}{admin && ` / ${visibilityLabels[p.visibility] ?? 'Both'}`}{admin && (p.active ? ' · Active' : ' · Archived')}</p></li>)}
       </ul> : <p>No matching coding problems.</p>}
     </>}
   </section>;
@@ -69,7 +71,7 @@ function EditorLoader({ id }: { id?: string }) {
   if (!topics.data.length) return <p>A coding topic is needed before adding problems.</p>;
   if (id) return <ExistingProblem id={id} topics={topics.data} />;
   const initial: Form = { title: '', statement: '', constraints: '', topicId: topics.data[0].id, difficulty: 'EASY',
-    timeLimitMs: 2000, memoryLimitMb: 256, active: true, cases: [emptyCase(), emptyCase()] };
+    timeLimitMs: 2000, memoryLimitMb: 256, active: true, visibility: 'BOTH', cases: [emptyCase(), emptyCase()] };
   return <ProblemForm topics={topics.data} initial={initial} />;
 }
 
@@ -80,7 +82,7 @@ function ExistingProblem({ id, topics }: { id: string; topics: Topic[] }) {
 }
 
 function ProblemForm({ id, topics, initial }: { id?: string; topics: Topic[]; initial: Form }) {
-  const [form, setForm] = useState(initial);
+  const [form, setForm] = useState({ ...initial, visibility: initial.visibility ?? 'BOTH' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -99,7 +101,7 @@ function ProblemForm({ id, topics, initial }: { id?: string; topics: Topic[]; in
     catch (err) { setError(err instanceof Error ? err.message : 'Could not save problem.'); }
     finally { setBusy(false); }
   }}>
-    <PageTitle title={id ? 'Edit coding problem' : 'Add coding problem'} description="Visible samples appear on the practice page. All cases count on submission." />
+    <PageTitle title={id ? 'Edit coding problem' : 'Add coding problem'} description="Visible samples appear when students open an eligible problem. All cases count on submission." />
     <fieldset disabled={busy} className="space-y-4 rounded-lg border bg-white p-5 [&_label]:block [&_textarea]:w-full [&_textarea]:rounded [&_textarea]:border [&_input]:border">
       <label>Title <input className="block w-full" required maxLength={200} value={form.title} onChange={e => change({ title: e.target.value })} /></label>
       <label>Statement <textarea rows={4} required value={form.statement} onChange={e => change({ statement: e.target.value })} /></label>
@@ -108,6 +110,10 @@ function ProblemForm({ id, topics, initial }: { id?: string; topics: Topic[]; in
         <label>Topic <select value={form.topicId} onChange={e => change({ topicId: e.target.value })}>{topics.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
         <label>Difficulty <select value={form.difficulty} onChange={e => change({ difficulty: e.target.value })}>{levels.map(l => <option key={l}>{l}</option>)}</select></label>
       </div>
+      <label>Question visibility <select value={form.visibility} onChange={e => change({ visibility: e.target.value as Visibility })}>
+        {Object.entries(visibilityLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select></label>
+      <p className="text-sm text-slate-600">Practice is for self-study. Assessment only is available through an authorized exam attempt. Both allows either use.</p>
       <div className="flex flex-wrap gap-4">
         <label>Time limit (ms) <input type="number" required min={100} max={10000} value={form.timeLimitMs || ''} onChange={e => change({ timeLimitMs: Number(e.target.value) })} /></label>
         <label>Memory limit (MB) <input type="number" required min={16} max={512} value={form.memoryLimitMb || ''} onChange={e => change({ memoryLimitMb: Number(e.target.value) })} /></label>
@@ -119,7 +125,7 @@ function ProblemForm({ id, topics, initial }: { id?: string; topics: Topic[]; in
         <button type="button" className={linkClass} onClick={() => change({ cases: form.cases.filter((_, j) => j !== i) })}>Remove case</button>
       </fieldset>)}
       <Button variant="secondary" onClick={() => change({ cases: [...form.cases, emptyCase()] })}>Add test case</Button>
-      <label><input type="checkbox" checked={form.active} onChange={e => change({ active: e.target.checked })} /> Active in student practice</label>
+      <label><input type="checkbox" checked={form.active} onChange={e => change({ active: e.target.checked })} /> Active (available for selected use)</label>
       {error && <Alert variant="error">{error}</Alert>}
       <Button type="submit">{busy ? 'Saving…' : 'Save problem'}</Button>
     </fieldset>

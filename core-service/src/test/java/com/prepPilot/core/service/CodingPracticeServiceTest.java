@@ -15,6 +15,35 @@ import static org.mockito.Mockito.*;
 
 class CodingPracticeServiceTest {
     @Test
+    void visibilityBlocksEveryPracticeEntryBeforeRunningCodeOrWritingSubmissions() {
+        var repository = mock(CodingProblemRepository.class);
+        var runner = mock(PistonRunner.class);
+        var jdbc = mock(JdbcTemplate.class);
+        var practice = new CodingPracticeService(repository, runner, jdbc);
+        UUID id = UUID.randomUUID();
+        var problem = new CodingProblem();
+        problem.setVisibility(com.prepPilot.core.model.ProblemVisibility.ASSESSMENT_ONLY);
+        when(repository.findWithTestCasesById(id)).thenReturn(Optional.of(problem));
+        assertThrows(com.prepPilot.core.exception.ApiException.class, () -> practice.problem(id));
+        assertThrows(com.prepPilot.core.exception.ApiException.class, () -> practice.grade(id,"print(1)",PYTHON,false));
+        assertThrows(com.prepPilot.core.exception.ApiException.class, () -> practice.submit(UUID.randomUUID(),id,"print(1)",PYTHON));
+        assertThrows(com.prepPilot.core.exception.ApiException.class, () -> practice.history(UUID.randomUUID(),id));
+        assertNotNull(practice.assessmentProblem(id));
+        verifyNoInteractions(runner,jdbc);
+        problem.setVisibility(com.prepPilot.core.model.ProblemVisibility.PRACTICE);
+        assertNotNull(practice.problem(id));
+        assertThrows(com.prepPilot.core.exception.ApiException.class, () -> practice.assessmentProblem(id));
+        assertThrows(com.prepPilot.core.exception.ApiException.class, () -> practice.gradeAssessment(id,"print(1)",PYTHON,true));
+        problem.setVisibility(com.prepPilot.core.model.ProblemVisibility.BOTH);
+        assertNotNull(practice.problem(id));
+        assertNotNull(practice.assessmentProblem(id));
+        problem.setActive(false);
+        assertThrows(com.prepPilot.core.exception.ApiException.class, () -> practice.problem(id));
+        assertThrows(com.prepPilot.core.exception.ApiException.class, () -> practice.assessmentProblem(id));
+        verifyNoInteractions(runner,jdbc);
+    }
+
+    @Test
     void sampleRunSkipsHiddenCasesAndFullEvaluationKeepsTheirOutputPrivate() {
         var repository = mock(CodingProblemRepository.class);
         var runner = mock(PistonRunner.class);

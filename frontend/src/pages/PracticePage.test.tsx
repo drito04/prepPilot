@@ -74,6 +74,7 @@ it('submits through the current exam attempt and displays the awarded marks', as
   renderAt(<Routes><Route path="/student/attempts/:attemptId/coding/:problemId" element={<PracticePage />} /></Routes>,
     '/student/attempts/a1/coding/p1');
   const editor = await screen.findByLabelText('Python 3 solution');
+  expect(fetchMock.mock.calls[0][0]).toBe('/api/attempts/a1/coding/p1');
   expect(fetchMock.mock.calls[1][0]).toBe('/api/attempts/a1/coding/p1/history');
   const user = userEvent.setup();
   await user.clear(editor);

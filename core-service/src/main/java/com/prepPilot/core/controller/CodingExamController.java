@@ -53,7 +53,7 @@ public class CodingExamController {
         if (states.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "Exam not found");
         if (Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM exam_attempts WHERE exam_id=?)", Boolean.class, examId)))
             throw new ApiException(HttpStatus.CONFLICT, "Students have already started this exam");
-        practice.problem(problemId);
+        practice.assessmentProblem(problemId);
         jdbc.update("""
                 INSERT INTO exam_coding_problems(exam_id,problem_id,max_marks) VALUES (?,?,?)
                 ON CONFLICT(exam_id,problem_id) DO UPDATE SET max_marks=excluded.max_marks
@@ -104,13 +104,22 @@ public class CodingExamController {
         return marks.getFirst();
     }
 
+    @GetMapping("/attempts/{attemptId}/coding/{problemId}")
+    @PreAuthorize("hasRole('STUDENT')")
+    public com.prepPilot.core.dto.StudentCodingProblemView problem(
+            @AuthenticationPrincipal AuthPrincipal user, @PathVariable UUID attemptId,
+            @PathVariable UUID problemId) {
+        allocation(user.userId(), attemptId, problemId, false);
+        return practice.assessmentProblem(problemId);
+    }
+
     @PostMapping("/attempts/{attemptId}/coding/{problemId}/run")
     @PreAuthorize("hasRole('STUDENT')")
     public CodingPracticeService.Result run(@AuthenticationPrincipal AuthPrincipal user, @PathVariable UUID attemptId,
                                             @PathVariable UUID problemId, @Valid @RequestBody Answer answer) {
 
         allocation(user.userId(), attemptId, problemId, false);
-        return practice.grade(problemId, answer.sourceCode(), answer.language(), false);
+        return practice.gradeAssessment(problemId, answer.sourceCode(), answer.language(), false);
     }
 
     @PostMapping("/attempts/{attemptId}/coding/{problemId}/submit")
@@ -121,7 +130,7 @@ public class CodingExamController {
 
         // Serialize submission admission with attempt finalization. Judge time does not penalize the student.
         int marks = allocation(user.userId(), attemptId, problemId, true);
-        var result = practice.grade(problemId, answer.sourceCode(), answer.language(), true);
+        var result = practice.gradeAssessment(problemId, answer.sourceCode(), answer.language(), true);
         return jdbc.queryForObject("""
                 INSERT INTO code_submissions(user_id,problem_id,language,source_code,verdict,tests_passed,tests_total,
                     runtime_ms,compile_output,attempt_id,max_marks) VALUES (?,?,?,?,?,?,?,?,?,?,?)

@@ -19,9 +19,10 @@ public interface CodingProblemRepository extends JpaRepository<CodingProblem, UU
     long countByTopicId(UUID topicId);
 
     @Query("""
-        select new com.prepPilot.core.dto.CodingProblemSummary(p.id, p.title, t.id, t.name, p.difficulty, p.active)
+        select new com.prepPilot.core.dto.CodingProblemSummary(p.id, p.title, t.id, t.name, p.difficulty, p.active, p.visibility)
         from CodingProblem p, Topic t where p.topicId = t.id
-        and (:includeArchived = true or p.active = true)
+        and (:includeArchived = true or (p.active = true and
+            p.visibility <> com.prepPilot.core.model.ProblemVisibility.ASSESSMENT_ONLY))
         and p.topicId = coalesce(:topicId, p.topicId)
         and p.difficulty = coalesce(:difficulty, p.difficulty)
         order by lower(p.title), p.id
