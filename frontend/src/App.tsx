@@ -15,6 +15,7 @@ import { PracticePage } from './pages/PracticePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { VerifyEmailPage } from './pages/VerifyEmailPage';
+import { ResumePage } from './pages/ResumePage';
 
 function RootRedirect() {
   const { user } = useAuth();
@@ -44,19 +45,31 @@ export default function App() {
             element={
               <RoleHome
                 title="Student dashboard"
-                description="Choose a practice problem or update your student profile."
+                description="Practice coding, update your profile and build your resume."
               >
                 <div className="flex flex-wrap gap-6">
-                <Link to="/student/practice" className={linkClass}>Start coding practice</Link>
-                <Link to="/student/profile" className={linkClass}>
-                  Complete your profile
-                </Link>
+                  <Link to="/student/practice" className={linkClass}>
+                    Start coding practice
+                  </Link>
+
+                  <Link to="/student/profile" className={linkClass}>
+                    Complete your profile
+                  </Link>
+
+                  <Link to="/student/resume" className={linkClass}>
+                    Build your resume
+                  </Link>
                 </div>
               </RoleHome>
             }
           />
+
           <Route path="/student/profile" element={<ProfilePage />} />
+
           <Route path="/student/practice" element={<PracticePage />} />
+
+          <Route path="/student/resume" element={<ResumePage />} />
+
         </Route>
       </Route>
 

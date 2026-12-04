@@ -3,7 +3,6 @@ import type { Role } from '../api/types';
 export interface NavItem {
   to: string;
   label: string;
-  /** Match the path exactly, so "Dashboard" is not highlighted on /student/profile. */
   end?: boolean;
 }
 
@@ -25,6 +24,7 @@ export function navFor(role: Role): NavItem[] {
         { to: '/student', label: 'Dashboard', end: true },
         { to: '/student/practice', label: 'Coding practice' },
         { to: '/student/profile', label: 'Profile' },
+        { to: '/student/resume', label: 'Resume' },
       ];
     case 'INTERVIEWER':
       return [{ to: '/interviewer', label: 'Dashboard', end: true }];

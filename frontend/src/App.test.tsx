@@ -25,17 +25,56 @@ describe('App routes', () => {
   it.each<[Role, string]>([
     ['STUDENT', '/student'],
     ['STUDENT', '/student/profile'],
+    ['STUDENT', '/student/resume'],
     ['INTERVIEWER', '/interviewer'],
     ['ADMIN', '/admin'],
   ])('shows the header and log out button for %s on %s', async (role, path) => {
     seedSession(role);
     renderAt(<App />, path);
-    expect(await screen.findByRole('button', { name: 'Log out' })).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
+
+    expect(
+      await screen.findByRole('button', { name: 'Log out' }),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('navigation', { name: 'Main' }),
+    ).toBeInTheDocument();
   });
 
   it('does not show the header on the login page', () => {
     renderAt(<App />, '/login');
-    expect(screen.queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument();
+
+    expect(
+      screen.queryByRole('button', { name: 'Log out' }),
+    ).not.toBeInTheDocument();
   });
+
+  it('shows the resume page to a student', async () => {
+    seedSession('STUDENT');
+    renderAt(<App />, '/student/resume');
+
+    expect(
+      await screen.findByRole('heading', { name: 'My Resume' }),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('heading', { name: 'Resume Builder' }),
+    ).toBeInTheDocument();
+  });
+
+  it.each<Role>(['ADMIN', 'INTERVIEWER'])(
+    'does not allow %s to access the student resume page',
+    async (role) => {
+      seedSession(role);
+      renderAt(<App />, '/student/resume');
+
+      expect(
+        await screen.findByRole('heading'),
+      ).toBeInTheDocument();
+
+      expect(
+        screen.queryByRole('heading', { name: 'My Resume' }),
+      ).not.toBeInTheDocument();
+    },
+  );
 });
