@@ -13,7 +13,7 @@ describe('homePathFor', () => {
 });
 
 describe('navFor', () => {
-  it('links students to their dashboard, practice and profile', () => {
-    expect(navFor('STUDENT').map((item) => item.to)).toEqual(['/student', '/student/practice', '/student/profile']);
+  it('links students to their dashboard, coding practice, profile and aptitude', () => {
+    expect(navFor('STUDENT').map((item) => item.to)).toEqual(['/student', '/student/practice', '/student/profile', '/student/aptitude']);
   });
 });
