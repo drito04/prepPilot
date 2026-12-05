@@ -25,6 +25,9 @@ public class AttemptAnswer {
     @Column(name = "selected_option_id")
     private UUID selectedOptionId;
 
+    @Column(name = "answer_text", length = 500)
+    private String answerText;
+
     @Column(name = "marked_for_review", nullable = false)
     private boolean markedForReview;
 }

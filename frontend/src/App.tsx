@@ -11,6 +11,8 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { CampusProfilePage } from './pages/CampusProfilePage';
+import { StaffAssessmentsPage } from './pages/StaffAssessmentsPage';
 import { ExamCodingAllocation } from './pages/ExamCodingAllocation';
 import { AptitudeAttemptPage } from './pages/AptitudeAttemptPage';
 import { AptitudePage } from './pages/AptitudePage';
@@ -60,7 +62,8 @@ export default function App() {
               </RoleHome>
             }
           />
-          <Route path="/student/profile" element={<ProfilePage />} />
+          <Route path="/student/profile" element={<CampusProfilePage />} />
+          <Route path="/student/profile/preferences" element={<ProfilePage />} />
           <Route path="/student/practice" element={<CodingBank />} />
           <Route path="/student/aptitude" element={<AptitudePage />} />
           <Route path="/student/aptitude/attempts/:attemptId" element={<AptitudeAttemptPage />} />
@@ -72,6 +75,7 @@ export default function App() {
 
       <Route element={<RequireAuth roles={['INTERVIEWER']} />}>
         <Route element={<Layout />}>
+          <Route path="/interviewer/assessments" element={<StaffAssessmentsPage />} />
           <Route
             path="/interviewer"
             element={
@@ -95,6 +99,7 @@ export default function App() {
               ><Link className={linkClass} to="/admin/coding-problems">Coding problem bank</Link><Link className={linkClass + " ml-4"} to="/admin/coding-exams">Assign coding marks</Link></RoleHome>
             }
           />
+          <Route path="/admin/assessments" element={<StaffAssessmentsPage />} />
           <Route path="/admin/coding-exams" element={<ExamCodingAllocation />} />
           <Route path="/admin/exams/:examId/coding" element={<ExamCodingAllocation />} />
           <Route path="/admin/coding-problems" element={<CodingBank admin />} />

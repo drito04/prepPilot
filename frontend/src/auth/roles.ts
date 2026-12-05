@@ -28,8 +28,10 @@ export function navFor(role: Role): NavItem[] {
         { to: '/student/aptitude', label: 'Aptitude' },
       ];
     case 'INTERVIEWER':
-      return [{ to: '/interviewer', label: 'Dashboard', end: true }];
+      return [{ to: '/interviewer', label: 'Dashboard', end: true },
+        { to: '/interviewer/assessments', label: 'Assessments' }];
     case 'ADMIN':
-      return [{ to: '/admin', label: 'Dashboard', end: true }];
+      return [{ to: '/admin', label: 'Dashboard', end: true },
+        { to: '/admin/assessments', label: 'Assessments' }];
   }
 }

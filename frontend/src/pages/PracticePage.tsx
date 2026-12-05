@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { getAttempt, type AptitudeAttempt } from '../api/aptitude';
+import { useCodingCountdown } from '../hooks/useCodingCountdown';
 import { request } from '../api/client';
 import { useAuth } from '../auth/useAuth';
 import { Alert } from '../components/Alert';
@@ -38,6 +40,9 @@ export function PracticePage() {
 
 function Practice({draftKey, problemId, attemptId}: {attemptId?: string;draftKey: string; problemId: string}) {
   const examApi = attemptId ? `/api/attempts/${attemptId}/coding/${problemId}` : undefined;
+  const [attempt, setAttempt] = useState<AptitudeAttempt>();
+  const countdown = useCodingCountdown(attempt);
+  const codingLocked = Boolean(attemptId) && (!countdown || countdown.seconds === 0);
   const [problem, setProblem] = useState<Problem>();
   const [history, setHistory] = useState<Submission[]>([]);
   const [language, setLanguage] = useState<Language>('PYTHON');
@@ -56,13 +61,14 @@ function Practice({draftKey, problemId, attemptId}: {attemptId?: string;draftKey
   useEffect(() => {
     let active = true;
     Promise.all([
+      attemptId ? getAttempt(attemptId) : Promise.resolve(undefined),
       request<Problem>(examApi ?? '/api/coding-problems/' + problemId),
       request<Submission[]>(examApi ? examApi + '/history' : '/api/submissions?problemId=' + problemId),
-    ]).then(([loaded, entries]) => {
-      if (active) { setProblem(loaded); setHistory(entries); }
+    ]).then(([assessment, loaded, entries]) => {
+      if (active) { setAttempt(assessment); setProblem(loaded); setHistory(entries); }
     }).catch(err => { if (active) setError(err.message); });
     return () => { active = false; };
-  }, [loadAttempt, problemId, examApi]);
+  }, [loadAttempt, problemId, examApi, attemptId]);
 
   async function evaluate(action: 'run' | 'submit') {
     setPending(action);
@@ -87,6 +93,8 @@ function Practice({draftKey, problemId, attemptId}: {attemptId?: string;draftKey
 
   return <section className="space-y-6">
     <Link className={linkClass} to={attemptId ? `/student/attempts/${attemptId}/coding` : "/student/practice"}>{attemptId ? "Exam coding marks" : "All coding problems"}</Link>
+    {countdown && <p role="timer" aria-label="Coding time remaining" className="font-mono">{countdown.label}</p>}
+    {countdown?.seconds === 0 && <Alert variant="info">Coding time has ended. Return to the coding section to view your result.</Alert>}
     <PageTitle title={problem.title} description={problem.statement} />
     <div className="grid items-start gap-5 md:grid-cols-[2fr_3fr]">
       <section className={panel}>
@@ -110,8 +118,8 @@ function Practice({draftKey, problemId, attemptId}: {attemptId?: string;draftKey
           try { localStorage.setItem(keyFor(language), next); } catch { /* Storage may be disabled. */ }
         }} />
         <div className="flex gap-3">
-          <Button variant="secondary" disabled={!!pending || !code.trim()} onClick={() => evaluate('run')}>{pending === 'run' ? 'Running…' : 'Run'}</Button>
-          <Button disabled={!!pending || !code.trim()} onClick={() => evaluate('submit')}>{pending === 'submit' ? 'Submitting…' : 'Submit'}</Button>
+          <Button variant="secondary" disabled={!!pending || codingLocked || !code.trim()} onClick={() => evaluate('run')}>{pending === 'run' ? 'Running…' : 'Run'}</Button>
+          <Button disabled={!!pending || codingLocked || !code.trim()} onClick={() => evaluate('submit')}>{pending === 'submit' ? 'Submitting…' : 'Submit'}</Button>
         </div>
         {error && <Alert variant="error">{error}</Alert>}
         {result && <div role="status" className="space-y-2 rounded bg-slate-50 p-3">

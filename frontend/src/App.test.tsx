@@ -11,11 +11,16 @@ beforeEach(() => {
   fetchMock.mockReset();
   fetchMock.mockResolvedValue(
     jsonResponse(200, {
-      branch: null,
-      graduationYear: null,
+      id: 'student-1',
+      name: 'Test Student',
+      department: null,
+      rollNumber: null,
       cgpa: null,
-      targetCompanyType: null,
-      updatedAt: null,
+      tenthMarks: null,
+      twelfthMarks: null,
+      hasResume: false,
+      hasPhoto: false,
+      complete: false,
     }),
   );
   vi.stubGlobal('fetch', fetchMock);

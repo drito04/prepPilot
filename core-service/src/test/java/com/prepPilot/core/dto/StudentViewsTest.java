@@ -79,7 +79,7 @@ class StudentViewsTest {
         assertThat(view.toString()).doesNotContain(SECRET_EXPLANATION);
         // Structure guard: adding a field here later must be a deliberate, reviewed change.
         assertThat(componentNames(StudentQuestionView.class))
-                .containsExactly("id", "topicId", "statement", "difficulty", "options");
+                .containsExactly("id", "topicId", "statement", "difficulty", "questionType", "options");
         assertThat(componentNames(StudentQuestionView.OptionView.class))
                 .containsExactly("id", "sortOrder", "body");
     }

@@ -92,6 +92,11 @@ class CodingVisibilityIntegrationTest {
                 VALUES(?,?,?,now(),now()+interval '10 minutes')
                 """,attempt,exam,owner.getId());
         String route = "/api/attempts/" + attempt + "/coding/" + id;
+        mvc.perform(get(route).header("Authorization",student)).andExpect(status().isConflict());
+        jdbc.update("""
+                UPDATE exam_attempts SET aptitude_finished_at=now(),coding_expires_at=now()+interval '10 minutes'
+                WHERE id=?
+                """, attempt);
         String detail = mvc.perform(get(route).header("Authorization",student)).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         assertThat(detail).contains("sample").doesNotContain("secret-input", "secret-output");
@@ -111,7 +116,10 @@ class CodingVisibilityIntegrationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.testsTotal").value(2))
                 .andExpect(jsonPath("$.awardedMarks").value(6));
         clearInvocations(runner);
-        jdbc.update("UPDATE exam_attempts SET expires_at=now()-interval '1 second',started_at=now()-interval '10 minutes' WHERE id=?",attempt);
+        jdbc.update("""
+                UPDATE exam_attempts SET aptitude_finished_at=now()-interval '2 seconds',
+                    coding_expires_at=now()-interval '1 second' WHERE id=?
+                """,attempt);
         mvc.perform(get(route).header("Authorization",student)).andExpect(status().isConflict());
         for (String action : new String[]{"run", "submit"}) {
             mvc.perform(post(route + "/" + action).header("Authorization",student)

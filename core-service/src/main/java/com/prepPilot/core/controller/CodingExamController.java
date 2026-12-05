@@ -65,7 +65,7 @@ public class CodingExamController {
     @PreAuthorize("hasRole('STUDENT')")
     public List<ProblemScore> scores(@AuthenticationPrincipal AuthPrincipal user, @PathVariable UUID attemptId) {
 
-        var exams = jdbc.queryForList("SELECT exam_id FROM exam_attempts WHERE id=? AND student_id=?", UUID.class, attemptId, user.userId());
+        var exams = jdbc.queryForList("SELECT exam_id FROM exam_attempts WHERE id=? AND student_id=? AND (coding_expires_at IS NOT NULL OR status <> 'IN_PROGRESS')", UUID.class, attemptId, user.userId());
         if (exams.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "Attempt not found");
         return jdbc.query("""
                 SELECT p.id,p.title,c.max_marks,coalesce(b.awarded_marks,0)
@@ -98,7 +98,7 @@ public class CodingExamController {
         var marks = jdbc.queryForList("""
                 SELECT c.max_marks FROM exam_attempts a JOIN exam_coding_problems c ON c.exam_id=a.exam_id
                 WHERE a.id=? AND a.student_id=? AND c.problem_id=? AND a.status='IN_PROGRESS'
-                AND a.expires_at > clock_timestamp()
+                AND a.coding_expires_at > clock_timestamp()
                 """, Integer.class, attempt,user,problem);
         if (marks.isEmpty()) throw new ApiException(HttpStatus.CONFLICT, "This attempt is closed or the problem is unavailable");
         return marks.getFirst();

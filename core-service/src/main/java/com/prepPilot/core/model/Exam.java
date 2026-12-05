@@ -22,9 +22,15 @@ public class Exam {
     @Column(name = "duration_seconds", nullable = false)
     private int durationSeconds;
 
+    @Column(name = "coding_duration_seconds", nullable = false)
+    private int codingDurationSeconds = 1800;
+
     @Column(nullable = false)
     private boolean published;
 
     @Column(name = "owner_id")
     private UUID ownerId;
+
+    @Column(name = "assigned_only", nullable = false)
+    private boolean assignedOnly;
 }

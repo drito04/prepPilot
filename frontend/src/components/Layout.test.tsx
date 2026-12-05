@@ -25,10 +25,11 @@ describe('Layout', () => {
     expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/student/profile');
   });
 
-  it('shows only the dashboard link to an admin', () => {
+  it('shows the admin workspace links', () => {
     seedSession('ADMIN');
     renderAt(tree, '/admin');
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/admin');
+    expect(screen.getByRole('link', { name: 'Assessments' })).toHaveAttribute('href', '/admin/assessments');
     expect(screen.queryByRole('link', { name: 'Profile' })).not.toBeInTheDocument();
   });
 

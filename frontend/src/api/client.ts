@@ -25,6 +25,7 @@ interface RequestOptions {
   body?: unknown;
   /** Attach the stored token. Set to false for public endpoints such as login. */
   auth?: boolean;
+  responseType?: 'blob';
 }
 
 function fallbackMessage(status: number): string {
@@ -54,7 +55,8 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   const { method = 'GET', body, auth = true } = options;
 
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (body !== undefined) {
+  const multipart = body instanceof FormData;
+  if (body !== undefined && !multipart) {
     headers['Content-Type'] = 'application/json';
   }
   const token = auth ? loadSession()?.token : undefined;
@@ -67,13 +69,14 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     response = await fetch(path, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: multipart ? body : body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, 'Cannot reach the server. Check your connection and try again.');
   }
 
   if (response.ok) {
+    if (options.responseType === 'blob') return await response.blob() as T;
     return (response.status === 204 ? undefined : await response.json()) as T;
   }
 
