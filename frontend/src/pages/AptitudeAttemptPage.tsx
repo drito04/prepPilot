@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, Navigate, useParams } from 'react-router';
 import {
   getAttempt, submitAttempt, updateQuestion,
   type AptitudeAttempt, type QuestionAction, type QuestionStatus,
@@ -37,7 +37,7 @@ function Attempt({ id }: { id: string }) {
   const attempt = snapshot?.attempt;
   const question = attempt?.questions[current];
   const progress = attempt?.progress[current];
-  const active = attempt?.status === 'IN_PROGRESS';
+  const active = attempt?.phase === 'APTITUDE';
   const remaining = snapshot && active
     ? Math.max(0, Math.ceil((Date.parse(snapshot.attempt.expiresAt) - Date.parse(snapshot.attempt.serverTime)
       - Math.max(0, tick - snapshot.receivedAt)) / 1000))
@@ -50,7 +50,7 @@ function Attempt({ id }: { id: string }) {
         let result = await getAttempt(id);
         if (!mounted) return;
         const first = result.progress[0];
-        if (result.status === 'IN_PROGRESS' && first?.status === 'UNSEEN') {
+        if (result.phase === 'APTITUDE' && first?.status === 'UNSEEN') {
           result = await updateQuestion(id, first.questionId, { action: 'VISIT' })
             .catch(() => getAttempt(id));
         }
@@ -90,6 +90,9 @@ function Attempt({ id }: { id: string }) {
       : <p role="status">Loading attempt…</p>;
   }
 
+  if (attempt.phase === 'CODING_READY' || attempt.phase === 'CODING') {
+    return <Navigate replace to={`/student/attempts/${attempt.attemptId}/coding`} />;
+  }
   if (!active) {
     return (
       <section className="mx-auto max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
@@ -104,7 +107,8 @@ function Attempt({ id }: { id: string }) {
   }
   if (!question || !progress) return <Alert variant="error">This attempt has no questions.</Alert>;
 
-  const selected = drafts[question.id] ?? progress.selectedOptionId ?? '';
+  const fillIn = question.questionType === 'FILL_IN';
+  const selected = drafts[question.id] ?? (fillIn ? progress.answerText : progress.selectedOptionId) ?? '';
   const disabled = busy || remaining === 0;
   const seconds = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`;
 
@@ -163,7 +167,7 @@ function Attempt({ id }: { id: string }) {
 
   return (
     <section className="space-y-4">
-      {attempt.codingMax > 0 && <Link className={linkClass} to={'/student/attempts/' + attempt.attemptId + '/coding'}>Coding section ({attempt.codingMax} marks)</Link>}
+      {attempt.codingMax > 0 && <p className="text-sm text-slate-600">Aptitude comes first. Coding opens after you finish this section.</p>}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold tracking-tight">{attempt.examType === 'PRACTICE' ? 'Aptitude practice' : 'Aptitude test'}</h1>
         <div className="flex flex-wrap items-center gap-2">
@@ -172,10 +176,10 @@ function Attempt({ id }: { id: string }) {
             {seconds}
           </span>
           <Button className="w-auto!" disabled={disabled} onClick={() => {
-            if (window.confirm(attempt.codingMax ? 'Finish both sections? Your saved aptitude answers and best coding submissions will be graded.' : 'Submit this attempt? Only saved answers will be graded.')) {
+            if (window.confirm(attempt.codingMax ? 'Finish aptitude? You can start coding next.' : 'Submit this attempt? Only saved answers will be graded.')) {
               void run(() => submitAttempt(id));
             }
-          }}>Submit test</Button>
+          }}>{attempt.codingMax > 0 ? 'Finish aptitude' : 'Submit test'}</Button>
         </div>
       </header>
 
@@ -212,7 +216,16 @@ function Attempt({ id }: { id: string }) {
           <p className="text-sm font-semibold text-brand-700">Question {progress.number} of {attempt.questions.length}</p>
           <fieldset disabled={disabled} className="mt-4 space-y-3">
             <legend className="mb-4 text-lg font-semibold sm:text-xl">{question.statement}</legend>
-            {question.options.map((option, index) => (
+            {fillIn ? (
+              <label className="block space-y-2 text-sm font-medium">Your answer
+                <input type="text" maxLength={500} value={selected} autoComplete="off"
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setDrafts((previous) => ({ ...previous, [question.id]: value }));
+                  }}
+                  className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+              </label>
+            ) : question.options.map((option, index) => (
               <label key={option.id} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 ${selected === option.id ? 'border-brand-500 bg-brand-50' : 'border-slate-200 hover:bg-slate-50'}`}>
                 <input type="radio" name={question.id} checked={selected === option.id}
                   onChange={() => setDrafts((previous) => ({ ...previous, [question.id]: option.id }))}
@@ -231,8 +244,8 @@ function Attempt({ id }: { id: string }) {
             </Button>
             <Button className="w-auto!" variant="secondary" disabled={disabled || !selected}
               onClick={() => act({ action: 'CLEAR' })}>Clear</Button>
-            <Button className="w-auto!" disabled={disabled || !selected}
-              onClick={() => act({ action: 'SAVE', optionId: selected }, true)}>
+            <Button className="w-auto!" disabled={disabled || !selected.trim()}
+              onClick={() => act(fillIn ? { action: 'SAVE', answerText: selected } : { action: 'SAVE', optionId: selected }, true)}>
               {current + 1 === attempt.questions.length ? 'Save answer' : 'Save & next'}
             </Button>
           </div>

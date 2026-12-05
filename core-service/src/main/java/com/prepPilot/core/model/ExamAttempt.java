@@ -32,6 +32,12 @@ public class ExamAttempt {
     @Column(name = "finalized_at")
     private Instant finalizedAt;
 
+    @Column(name = "aptitude_finished_at")
+    private Instant aptitudeFinishedAt;
+
+    @Column(name = "coding_expires_at")
+    private Instant codingExpiresAt;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ExamAttemptStatus status = ExamAttemptStatus.IN_PROGRESS;

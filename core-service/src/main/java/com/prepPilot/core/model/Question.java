@@ -33,6 +33,9 @@ public class Question {
     @Column(columnDefinition = "text")
     private String explanation;
 
+    @Column(name = "correct_text", length = 500)
+    private String correctText;
+
     @Column(nullable = false)
     private boolean active = true;
 

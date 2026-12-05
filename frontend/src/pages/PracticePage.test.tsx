@@ -68,14 +68,18 @@ it('keeps drafts separate and sends the selected language to the judge', async (
 it('submits through the current exam attempt and displays the awarded marks', async () => {
   seedSession('STUDENT');
   const fetchMock = vi.fn()
+    .mockResolvedValueOnce(jsonResponse(200, {
+      phase: 'CODING', serverTime: '2026-12-04T10:00:00Z', expiresAt: '2026-12-04T10:05:00Z',
+    }))
     .mockResolvedValueOnce(jsonResponse(200, { title: 'Echo', samples: [], hiddenTestCaseCount: 2 }))
     .mockResolvedValueOnce(jsonResponse(200, []));
   vi.stubGlobal('fetch', fetchMock);
   renderAt(<Routes><Route path="/student/attempts/:attemptId/coding/:problemId" element={<PracticePage />} /></Routes>,
     '/student/attempts/a1/coding/p1');
   const editor = await screen.findByLabelText('Python 3 solution');
-  expect(fetchMock.mock.calls[0][0]).toBe('/api/attempts/a1/coding/p1');
-  expect(fetchMock.mock.calls[1][0]).toBe('/api/attempts/a1/coding/p1/history');
+  expect(fetchMock.mock.calls[0][0]).toBe('/api/aptitude/attempts/a1');
+  expect(fetchMock.mock.calls[1][0]).toBe('/api/attempts/a1/coding/p1');
+  expect(fetchMock.mock.calls[2][0]).toBe('/api/attempts/a1/coding/p1/history');
   const user = userEvent.setup();
   await user.clear(editor);
   await user.type(editor, 'print(5)');
@@ -83,5 +87,5 @@ it('submits through the current exam attempt and displays the awarded marks', as
     testsPassed: 2, testsTotal: 3, awardedMarks: 8, maxMarks: 12 }));
   await user.click(screen.getByRole('button', { name: 'Submit' }));
   expect(await screen.findByText(/Submission.*8\/12 marks/)).toBeInTheDocument();
-  expect(fetchMock.mock.calls[2][0]).toBe('/api/attempts/a1/coding/p1/submit');
+  expect(fetchMock.mock.calls[3][0]).toBe('/api/attempts/a1/coding/p1/submit');
 });

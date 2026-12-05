@@ -18,6 +18,7 @@ public record StudentQuestionView(
         UUID topicId,
         String statement,
         Difficulty difficulty,
+        String questionType,
         List<OptionView> options
 ) {
     public record OptionView(UUID id, int sortOrder, String body) {}
@@ -28,6 +29,7 @@ public record StudentQuestionView(
                 .map(o -> new OptionView(o.getId(), o.getSortOrder(), o.getBody()))
                 .toList();
         return new StudentQuestionView(question.getId(), question.getTopicId(),
-                question.getStatement(), question.getDifficulty(), options);
+                question.getStatement(), question.getDifficulty(),
+                question.getCorrectText() == null ? "MCQ" : "FILL_IN", options);
     }
 }

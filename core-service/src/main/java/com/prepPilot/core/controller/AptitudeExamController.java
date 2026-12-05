@@ -66,6 +66,18 @@ public class AptitudeExamController {
         return aptitudeExams.updateQuestion(attemptId, principal.userId(), questionId, request);
     }
 
+    @PostMapping("/attempts/{attemptId}/start-coding")
+    public AptitudeAttemptResponse startCoding(@PathVariable UUID attemptId,
+                                              @AuthenticationPrincipal AuthPrincipal principal) {
+        return aptitudeExams.startCoding(attemptId, principal.userId());
+    }
+
+    @PostMapping("/attempts/{attemptId}/finish-coding")
+    public AptitudeAttemptResponse finishCoding(@PathVariable UUID attemptId,
+                                               @AuthenticationPrincipal AuthPrincipal principal) {
+        return aptitudeExams.finishCoding(attemptId, principal.userId());
+    }
+
     @PostMapping("/attempts/{attemptId}/submit")
     public AptitudeAttemptResponse submit(@PathVariable UUID attemptId,
                                            @AuthenticationPrincipal AuthPrincipal principal) {

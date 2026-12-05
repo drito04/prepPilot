@@ -38,8 +38,8 @@ export function AptitudePracticePage() {
   const visible = questions?.filter((question) =>
     (!company || question.companies.includes(company)) &&
     (!topic || question.topic === topic) &&
-    (!term || question.statement.toLowerCase().includes(term) ||
-      question.topic.toLowerCase().includes(term) ||
+    (!term || question.topic.toLowerCase().includes(term) ||
+      question.difficulty.toLowerCase().includes(term) ||
       question.companies.some((tag) => (companyLabels[tag] ?? tag).toLowerCase().includes(term))),
   );
 
@@ -68,7 +68,7 @@ export function AptitudePracticePage() {
       <form onSubmit={(event) => void start(event)} className="space-y-4">
         <fieldset disabled={starting} className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2">
           <label className="space-y-1 text-sm font-medium sm:col-span-2">
-            <span>Search questions</span>
+            <span>Search by topic, difficulty, or company</span>
             <input type="search" className={fieldStyle} value={search} onChange={(event) => setSearch(event.target.value)} />
           </label>
           <label className="space-y-1 text-sm font-medium">
@@ -115,9 +115,9 @@ export function AptitudePracticePage() {
                 <input type="checkbox" className="mt-1 size-4 shrink-0 accent-brand-600" disabled={starting}
                   checked={selected.includes(question.id)} onChange={() => toggle(question.id)} />
                 <span className="min-w-0 space-y-1">
-                  <span className="block text-sm font-medium">{question.statement}</span>
+                  <span className="block text-sm font-medium">{question.topic}</span>
                   <span className="block text-xs text-slate-600">
-                    {[question.topic, question.difficulty.toLowerCase(), ...question.companies.map((tag) => companyLabels[tag] ?? tag)].join(' · ')}
+                    {[question.difficulty.toLowerCase(), ...(question.companies.length ? question.companies.map((tag) => companyLabels[tag] ?? tag) : ['Company not specified'])].join(' · ')}
                   </span>
                 </span>
               </label>
