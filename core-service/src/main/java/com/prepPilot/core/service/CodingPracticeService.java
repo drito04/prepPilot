@@ -1,5 +1,6 @@
 package com.prepPilot.core.service;
 
+import com.prepPilot.core.model.CodeLanguage;
 import com.prepPilot.core.dto.StudentCodingProblemView;
 import com.prepPilot.core.exception.ApiException;
 import com.prepPilot.core.model.CodingProblem;
@@ -26,31 +27,55 @@ public class CodingPracticeService {
     private final Semaphore slots = new Semaphore(4);
 
     public record Sample(int sortOrder, String verdict, String output) {}
-    public record Result(String verdict, int testsPassed, int testsTotal, List<Sample> samples) {}
-    public record Submission(UUID id, String verdict, int testsPassed, int testsTotal, OffsetDateTime createdAt) {}
+    public record Result(String verdict, int testsPassed, int testsTotal, List<Sample> samples, Integer runtimeMs, String compileOutput) {}
+    public record Submission(UUID id, String verdict, int testsPassed, int testsTotal, OffsetDateTime createdAt, CodeLanguage language, Integer runtimeMs, String compileOutput) {}
 
-    private CodingProblem active(UUID id) {
+    private CodingProblem active(UUID id, boolean assessment) {
         return problems.findWithTestCasesById(id).filter(CodingProblem::isActive)
+                .filter(p -> assessment
+                        ? p.getVisibility() != com.prepPilot.core.model.ProblemVisibility.PRACTICE
+                        : p.getVisibility() != com.prepPilot.core.model.ProblemVisibility.ASSESSMENT_ONLY)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Coding problem not found"));
     }
 
-    public StudentCodingProblemView problem(UUID id) { return StudentCodingProblemView.from(active(id)); }
+    public StudentCodingProblemView problem(UUID id) { return StudentCodingProblemView.from(active(id, false)); }
 
-    public Result grade(UUID id, String source, boolean submit) {
+    // Call only after the controller verifies ownership, allocation and attempt status.
+    public StudentCodingProblemView assessmentProblem(UUID id) {
+        return StudentCodingProblemView.from(active(id, true));
+    }
+
+    public Result gradeAssessment(UUID id, String source, CodeLanguage language, boolean submit) {
+        return grade(id, source, language, submit, true);
+    }
+
+    public Result grade(UUID id, String source, CodeLanguage language, boolean submit) {
+        return grade(id, source, language, submit, false);
+    }
+
+    private Result grade(UUID id, String source, CodeLanguage language, boolean submit, boolean assessment) {
         if (source.getBytes(StandardCharsets.UTF_8).length > 65536) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Source exceeds 64 KiB");
         }
-        var problem = active(id);
+        var problem = active(id, assessment);
         if (!slots.tryAcquire()) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "All runners are busy. Please retry.");
         }
         try {
             var samples = new ArrayList<Sample>();
             int passed = 0, total = 0;
+            Integer runtimeMs = null;
             String overall = "ACCEPTED";
             for (var test : problem.getTestCases()) {
                 if (test.isHidden() && !submit) continue;
-                var stage = runner.run(source, test.getInputData(), problem.getTimeLimitMs(), problem.getMemoryLimitMb());
+                var stage = runner.run(language, source, test.getInputData(), problem.getTimeLimitMs(), problem.getMemoryLimitMb());
+                if ("COMPILE_ERROR".equals(stage.status())) {
+                    int count = (int) problem.getTestCases().stream().filter(t -> submit || !t.isHidden()).count();
+                    String diagnostic = stage.stderr() == null ? "" : stage.stderr();
+                    return new Result("COMPILE_ERROR", 0, count, List.of(), null,
+                            diagnostic.substring(0, Math.min(4096, diagnostic.length())));
+                }
+                if (stage.wall_time() != null) runtimeMs = runtimeMs == null ? stage.wall_time() : Math.max(runtimeMs, stage.wall_time());
                 String verdict = verdict(stage, test.getExpectedOutput());
                 total++;
                 if ("ACCEPTED".equals(verdict)) passed++;
@@ -58,7 +83,7 @@ public class CodingPracticeService {
                 if (!test.isHidden()) samples.add(new Sample(test.getSortOrder(), verdict, stage.stdout()));
             }
             if (total == 0) throw new ApiException(HttpStatus.CONFLICT, "No test cases available");
-            return new Result(overall, passed, total, samples);
+            return new Result(overall, passed, total, samples, runtimeMs, null);
         } finally {
             slots.release();
         }
@@ -74,23 +99,25 @@ public class CodingPracticeService {
         return output.lines().map(String::stripTrailing).collect(Collectors.joining("\n")).stripTrailing();
     }
 
-    public Submission submit(UUID user, UUID problem, String source) {
-        var result = grade(problem, source, true);
+    public Submission submit(UUID user, UUID problem, String source, CodeLanguage language) {
+        var result = grade(problem, source, language, true);
         return jdbc.queryForObject("""
-                INSERT INTO code_submissions(user_id, problem_id, language, source_code, verdict, tests_passed, tests_total)
-                VALUES (?, ?, 'PYTHON', ?, ?, ?, ?) RETURNING id, verdict, tests_passed, tests_total, created_at
-                """, CodingPracticeService::submission, user, problem, source, result.verdict(), result.testsPassed(), result.testsTotal());
+                INSERT INTO code_submissions(user_id, problem_id, language, source_code, verdict, tests_passed, tests_total, runtime_ms, compile_output)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, verdict, tests_passed, tests_total, created_at, language, runtime_ms, compile_output
+                """, CodingPracticeService::submission, user, problem, language.name(), source, result.verdict(), result.testsPassed(), result.testsTotal(), result.runtimeMs(), result.compileOutput());
     }
 
     public List<Submission> history(UUID user, UUID problem) {
+        active(problem, false);
         return jdbc.query("""
-                SELECT id, verdict, tests_passed, tests_total, created_at FROM code_submissions
-                WHERE user_id = ? AND problem_id = ? ORDER BY created_at DESC, id DESC LIMIT 100
+                SELECT id, verdict, tests_passed, tests_total, created_at, language, runtime_ms, compile_output FROM code_submissions
+                WHERE user_id = ? AND problem_id = ? AND attempt_id IS NULL ORDER BY created_at DESC, id DESC LIMIT 100
                 """, CodingPracticeService::submission, user, problem);
     }
 
     private static Submission submission(java.sql.ResultSet rs, int row) throws java.sql.SQLException {
         return new Submission(rs.getObject("id", UUID.class), rs.getString("verdict"), rs.getInt("tests_passed"),
-                rs.getInt("tests_total"), rs.getObject("created_at", OffsetDateTime.class));
+                rs.getInt("tests_total"), rs.getObject("created_at", OffsetDateTime.class), CodeLanguage.valueOf(rs.getString("language")),
+                rs.getObject("runtime_ms", Integer.class), rs.getString("compile_output"));
     }
 }

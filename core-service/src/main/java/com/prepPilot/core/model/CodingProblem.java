@@ -45,6 +45,10 @@ public class CodingProblem {
     @Column(nullable = false)
     private boolean active = true;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private ProblemVisibility visibility = ProblemVisibility.BOTH;
+
     @Column(name = "created_by")
     private UUID createdBy;
 

@@ -7,12 +7,18 @@ import { Layout } from './components/Layout';
 import { linkClass } from './components/linkStyles';
 import { RoleHome } from './components/RoleHome';
 import { ResumeDashboardCard } from './components/resume/ResumeDashboardCard';
+
 import { ForbiddenPage } from './pages/ForbiddenPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { ExamCodingAllocation } from './pages/ExamCodingAllocation';
+import { AptitudeAttemptPage } from './pages/AptitudeAttemptPage';
+import { AptitudePage } from './pages/AptitudePage';
+import { AttemptCoding } from './pages/AttemptCoding';
 import { PracticePage } from './pages/PracticePage';
+import { CodingBank, ProblemEditor } from './pages/CodingBank';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { VerifyEmailPage } from './pages/VerifyEmailPage';
@@ -63,7 +69,7 @@ export default function App() {
         element={<ForbiddenPage />}
       />
 
-      {/* Every signed-in page goes inside its Layout route. */}
+      {/* Student routes */}
 
       <Route element={<RequireAuth roles={['STUDENT']} />}>
         <Route element={<Layout />}>
@@ -72,7 +78,7 @@ export default function App() {
             element={
               <RoleHome
                 title="Student dashboard"
-                description="Practice coding, update your profile and build your resume."
+                description="Practice coding and aptitude, update your profile and build your resume."
               >
                 <div className="flex flex-wrap gap-6">
                   <Link
@@ -80,6 +86,13 @@ export default function App() {
                     className={linkClass}
                   >
                     Start coding practice
+                  </Link>
+
+                  <Link
+                    to="/student/aptitude"
+                    className={linkClass}
+                  >
+                    Start aptitude practice
                   </Link>
 
                   <Link
@@ -109,6 +122,31 @@ export default function App() {
 
           <Route
             path="/student/practice"
+            element={<CodingBank />}
+          />
+
+          <Route
+            path="/student/aptitude"
+            element={<AptitudePage />}
+          />
+
+          <Route
+            path="/student/aptitude/attempts/:attemptId"
+            element={<AptitudeAttemptPage />}
+          />
+
+          <Route
+            path="/student/attempts/:attemptId/coding"
+            element={<AttemptCoding />}
+          />
+
+          <Route
+            path="/student/attempts/:attemptId/coding/:problemId"
+            element={<PracticePage />}
+          />
+
+          <Route
+            path="/student/practice/:problemId"
             element={<PracticePage />}
           />
 
@@ -119,9 +157,9 @@ export default function App() {
         </Route>
       </Route>
 
-      <Route
-        element={<RequireAuth roles={['INTERVIEWER']} />}
-      >
+      {/* Interviewer routes */}
+
+      <Route element={<RequireAuth roles={['INTERVIEWER']} />}>
         <Route element={<Layout />}>
           <Route
             path="/interviewer"
@@ -135,6 +173,8 @@ export default function App() {
         </Route>
       </Route>
 
+      {/* Admin routes */}
+
       <Route element={<RequireAuth roles={['ADMIN']} />}>
         <Route element={<Layout />}>
           <Route
@@ -142,9 +182,48 @@ export default function App() {
             element={
               <RoleHome
                 title="Admin dashboard"
-                description="User management, the question bank and exam setup will appear here."
-              />
+                description="Manage placement preparation content."
+              >
+                <Link
+                  className={linkClass}
+                  to="/admin/coding-problems"
+                >
+                  Coding problem bank
+                </Link>
+
+                <Link
+                  className={linkClass + ' ml-4'}
+                  to="/admin/coding-exams"
+                >
+                  Assign coding marks
+                </Link>
+              </RoleHome>
             }
+          />
+
+          <Route
+            path="/admin/coding-exams"
+            element={<ExamCodingAllocation />}
+          />
+
+          <Route
+            path="/admin/exams/:examId/coding"
+            element={<ExamCodingAllocation />}
+          />
+
+          <Route
+            path="/admin/coding-problems"
+            element={<CodingBank admin />}
+          />
+
+          <Route
+            path="/admin/coding-problems/new"
+            element={<ProblemEditor />}
+          />
+
+          <Route
+            path="/admin/coding-problems/:id"
+            element={<ProblemEditor />}
           />
         </Route>
       </Route>
