@@ -33,5 +33,11 @@ public class Exam {
 
     @Column(name = "assigned_only", nullable = false)
     private boolean assignedOnly;
+
+    @Column(name = "scheduled_at")
+    private java.time.Instant scheduledAt;
+
+    @Column(name = "closes_at")
+    private java.time.Instant closesAt;
 }
 

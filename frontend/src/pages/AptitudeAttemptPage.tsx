@@ -97,9 +97,11 @@ function Attempt({ id }: { id: string }) {
     return (
       <section className="mx-auto max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
         <h1 className="text-2xl font-bold">{attempt.status === 'EXPIRED' ? 'Time is up' : 'Test submitted'}</h1>
-        <p className="text-sm text-slate-600">Score</p>
-        <p className="text-4xl font-bold tabular-nums text-brand-700">{attempt.score} / {attempt.maxScore}</p>
-        <Link className={linkClass} to={attempt.examType === 'TEST' ? '/student/aptitude?section=test' : '/student/aptitude'}>
+        {attempt.score == null ? <p>Your marks will be available after the admin reviews and releases them.</p> : (
+          <><p className="text-sm text-slate-600">Score</p>
+          <p className="text-4xl font-bold tabular-nums text-brand-700">{attempt.score} / {attempt.maxScore}</p></>
+        )}
+        <Link className={linkClass} to={attempt.assigned ? '/student/assigned-tests' : attempt.examType === 'TEST' ? '/student/aptitude?section=test' : '/student/aptitude'}>
           {attempt.examType === 'TEST' ? 'Back to tests' : 'Back to practice'}
         </Link>
       </section>

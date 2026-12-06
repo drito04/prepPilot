@@ -14,14 +14,15 @@ import { ProfilePage } from './pages/ProfilePage';
 import { CampusProfilePage } from './pages/CampusProfilePage';
 import { StaffAssessmentsPage } from './pages/StaffAssessmentsPage';
 import { StudentDashboard } from './pages/StudentDashboard';
-import { ExamCodingAllocation } from './pages/ExamCodingAllocation';
 import { AptitudeAttemptPage } from './pages/AptitudeAttemptPage';
 import { AptitudePage } from './pages/AptitudePage';
+import { AptitudeExamsPage } from './pages/AptitudeExamsPage';
+import { AssessmentReviewsPage } from './pages/AssessmentReviewsPage';
 import { AttemptCoding } from './pages/AttemptCoding';
 import { PracticePage } from './pages/PracticePage';
 import { DsaPracticePage } from './pages/DsaPracticePage';
 import { dsaPath } from './lib/codingPaths';
-import { CodingBank, ProblemEditor } from './pages/CodingBank';
+import { CodingBank } from './pages/CodingBank';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { VerifyEmailPage } from './pages/VerifyEmailPage';
@@ -50,6 +51,7 @@ export default function App({ clerkKey }: { clerkKey?: string } = {}) {
           <Route path="/student/profile/preferences" element={<ProfilePage />} />
           <Route path="/student/practice" element={<CodingBank />} />
           <Route path="/student/aptitude" element={<AptitudePage />} />
+          <Route path="/student/assigned-tests" element={<AptitudeExamsPage assignedOnly />} />
           <Route path="/student/aptitude/attempts/:attemptId" element={<AptitudeAttemptPage />} />
           <Route path="/student/attempts/:attemptId/coding" element={<AttemptCoding />} />
           <Route path="/student/attempts/:attemptId/coding/:problemId" element={<PracticePage />} />
@@ -85,21 +87,18 @@ export default function App({ clerkKey }: { clerkKey?: string } = {}) {
                 title="Admin dashboard"
                 description="Manage placement preparation content."
               >
-                <DashboardCard to="/admin/coding-problems" title="Coding problem bank" icon="</>"
-                  description="Manage coding problems and test cases." />
                 <DashboardCard to="/admin/assessments" title="Assessments" icon="▤"
                   description="Build and assign assessments to students." />
-                <DashboardCard to="/admin/coding-exams" title="Assign coding marks" icon="∑"
-                  description="Allocate coding marks across exam problems." />
+                <DashboardCard to="/admin/assessment-reviews" title="Assessment reviews" icon="▤"
+                  description="Review submitted solutions and release marks." />
               </RoleHome>
             }
           />
           <Route path="/admin/assessments" element={<StaffAssessmentsPage />} />
-          <Route path="/admin/coding-exams" element={<ExamCodingAllocation />} />
-          <Route path="/admin/exams/:examId/coding" element={<ExamCodingAllocation />} />
-          <Route path="/admin/coding-problems" element={<CodingBank admin />} />
-          <Route path="/admin/coding-problems/new" element={<ProblemEditor />} />
-          <Route path="/admin/coding-problems/:id" element={<ProblemEditor />} />
+          <Route path="/admin/assessment-reviews" element={<AssessmentReviewsPage />} />
+          <Route path="/admin/coding-exams" element={<Navigate to="/admin/assessments" replace />} />
+          <Route path="/admin/exams/:examId/coding" element={<Navigate to="/admin/assessments" replace />} />
+          <Route path="/admin/coding-problems/*" element={<Navigate to="/admin/assessments" replace />} />
         </Route>
       </Route>
 

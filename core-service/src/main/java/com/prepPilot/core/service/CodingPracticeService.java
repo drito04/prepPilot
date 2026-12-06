@@ -22,6 +22,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class CodingPracticeService {
+    private static final tools.jackson.databind.ObjectMapper JSON = new tools.jackson.databind.ObjectMapper();
     private final CodingProblemRepository problems;
     private final PistonRunner runner;
     private final JdbcTemplate jdbc;
@@ -39,7 +40,13 @@ public class CodingPracticeService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Coding problem not found"));
     }
 
-    public StudentCodingProblemView problem(UUID id) { return StudentCodingProblemView.from(active(id, false)); }
+    public StudentCodingProblemView problem(UUID id) {
+        var problem = active(id, false);
+        if (problem.getTestCases().isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Coding problem not found");
+        }
+        return StudentCodingProblemView.from(problem);
+    }
 
     // Call only after the controller verifies ownership, allocation and attempt status.
     public StudentCodingProblemView assessmentProblem(UUID id) {
@@ -59,6 +66,9 @@ public class CodingPracticeService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Source exceeds 64 KiB");
         }
         var problem = active(id, assessment);
+        if (problem.getTestCases().isEmpty()) {
+            throw new ApiException(HttpStatus.CONFLICT, "Judging is not available until test cases are added");
+        }
         if (!slots.tryAcquire()) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "All runners are busy. Please retry.");
         }
@@ -78,6 +88,8 @@ public class CodingPracticeService {
                 }
                 if (stage.wall_time() != null) runtimeMs = runtimeMs == null ? stage.wall_time() : Math.max(runtimeMs, stage.wall_time());
                 String verdict = verdict(stage, test.getExpectedOutput());
+                if (problem.isJsonIo() && "WRONG_ANSWER".equals(verdict)
+                        && matchJson(test.getExpectedOutput(), stage.stdout())) verdict = "ACCEPTED";
                 total++;
                 if ("ACCEPTED".equals(verdict)) passed++;
                 else if ("ACCEPTED".equals(overall)) overall = verdict;
@@ -94,6 +106,14 @@ public class CodingPracticeService {
         if ("TO".equals(stage.status())) return "TIME_LIMIT_EXCEEDED";
         if (stage.status() != null || stage.signal() != null || !Integer.valueOf(0).equals(stage.code())) return "RUNTIME_ERROR";
         return normalize(expected).equals(normalize(stage.stdout())) ? "ACCEPTED" : "WRONG_ANSWER";
+    }
+
+    private static boolean matchJson(String expected, String actual) {
+        try {
+            return JSON.readTree(expected).equals(JSON.readTree(actual));
+        } catch (tools.jackson.core.JacksonException ex) {
+            return false;
+        }
     }
 
     private static String normalize(String output) {

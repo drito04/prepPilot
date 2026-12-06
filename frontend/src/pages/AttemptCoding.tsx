@@ -7,7 +7,7 @@ import { Button } from '../components/Button';
 import { linkClass } from '../components/linkStyles';
 import { useCodingCountdown } from '../hooks/useCodingCountdown';
 
-interface Score { problemId: string; title: string; maxMarks: number; bestMarks: number }
+interface Score { problemId: string; title: string; maxMarks: number; bestMarks: number | null }
 
 export function AttemptCoding() {
   const { attemptId = '' } = useParams();
@@ -85,11 +85,13 @@ function CodingSection({ attemptId }: { attemptId: string }) {
               }
             }}>{countdown?.seconds === 0 ? 'Check result' : 'Finish coding and submit'}</Button>
           </div>
-          <p className="text-sm text-slate-600">Submit each solution to save its marks before finishing the section.</p>
+          <p className="text-sm text-slate-600">{attempt.assigned
+            ? 'Submit each solution for review before finishing the section.'
+            : 'Submit each solution to save its marks before finishing the section.'}</p>
           {scores && <ul className="divide-y divide-slate-200">
             {scores.map((item) => <li key={item.problemId} className="flex flex-wrap items-center justify-between gap-3 py-3">
               {countdown?.seconds ? <Link className={linkClass} to={`/student/attempts/${attemptId}/coding/${item.problemId}`}>{item.title}</Link> : <span>{item.title}</span>}
-              <span>{item.bestMarks} / {item.maxMarks} marks</span>
+              <span>{item.bestMarks == null ? `${item.maxMarks} marks available` : `${item.bestMarks} / ${item.maxMarks} marks`}</span>
             </li>)}
           </ul>}
         </>

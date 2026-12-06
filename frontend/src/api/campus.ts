@@ -13,7 +13,7 @@ export interface CampusProfile {
   complete: boolean;
 }
 
-interface BankItem { id: string; topic: string; difficulty: string; company: string | null }
+interface BankItem { id: string; topic: string; difficulty: string; company: string | null; label: string; assignable: boolean; tags?: string[] }
 export interface AssessmentBank {
   aptitude: BankItem[];
   coding: BankItem[];

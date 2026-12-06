@@ -36,6 +36,17 @@ public class AptitudeExamController {
         return aptitudeExams.listPublished(principal.userId());
     }
 
+    @GetMapping("/assigned/unread")
+    public long unread(@AuthenticationPrincipal AuthPrincipal principal) {
+        return aptitudeExams.unreadAssignments(principal.userId());
+    }
+
+    @PutMapping("/assigned/{examId}/read")
+    @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
+    public void markRead(@PathVariable UUID examId, @AuthenticationPrincipal AuthPrincipal principal) {
+        aptitudeExams.acknowledgeAssignment(principal.userId(), examId);
+    }
+
     @PostMapping("/exams/{examId}/attempts")
     public AptitudeAttemptResponse startOrResume(@PathVariable UUID examId,
                                                  @AuthenticationPrincipal AuthPrincipal principal) {

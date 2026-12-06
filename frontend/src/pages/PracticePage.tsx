@@ -245,7 +245,9 @@ function Practice({ draftKey, problemId, attemptId, focused }: { attemptId?: str
       <h3 className="text-sm font-semibold">Constraints</h3>
       <p className="whitespace-pre-wrap wrap-anywhere text-sm leading-6 text-slate-600">{problem.constraints}</p>
     </div>}
-    <p className="text-xs leading-5 text-slate-600">Run checks the samples. Submit also checks {problem.hiddenTestCaseCount} hidden cases and saves your result.</p>
+    <p className="text-xs leading-5 text-slate-600">{problem.samples.length || problem.hiddenTestCaseCount
+      ? `Run checks the samples. Submit also checks ${problem.hiddenTestCaseCount} hidden cases and saves your result.`
+      : 'Judging is unavailable until test cases are added. You can still read the problem and draft a solution.'}</p>
   </div>;
 
   const submissions = <div className="space-y-3">
@@ -348,9 +350,9 @@ function Practice({ draftKey, problemId, attemptId, focused }: { attemptId?: str
               </select>
             </label>
             <div className="flex gap-2">
-              <Button className={`w-auto! ${focused ? 'bg-slate-100! text-slate-900! hover:bg-slate-200!' : ''}`} variant="secondary" disabled={!!pending || codingLocked || !code.trim()}
+              <Button className={`w-auto! ${focused ? 'bg-slate-100! text-slate-900! hover:bg-slate-200!' : ''}`} variant="secondary" disabled={!!pending || codingLocked || !code.trim() || !(problem.samples.length || problem.hiddenTestCaseCount)}
                 onClick={() => void evaluate('run')}>{pending === 'run' ? 'Running…' : 'Run'}</Button>
-              <Button className={`w-auto! ${focused ? 'bg-green-600! text-white! hover:bg-green-500!' : ''}`} disabled={!!pending || codingLocked || !code.trim()}
+              <Button className={`w-auto! ${focused ? 'bg-green-600! text-white! hover:bg-green-500!' : ''}`} disabled={!!pending || codingLocked || !code.trim() || !(problem.samples.length || problem.hiddenTestCaseCount)}
                 onClick={() => void evaluate('submit')}>{pending === 'submit' ? 'Submitting…' : 'Submit'}</Button>
             </div>
           </div>

@@ -6,6 +6,9 @@ export interface AptitudeExam {
   durationSeconds: number;
   questionCount: number;
   assigned: boolean;
+  scheduledAt: string | null;
+  closesAt: string | null;
+  notificationUnread: boolean;
   maxScore: number;
   codingDurationSeconds: number;
   attempt: { id: string; status: AptitudeAttempt['status']; score: number | null } | null;
@@ -14,6 +17,7 @@ export interface AptitudeExam {
 export type QuestionStatus = 'UNSEEN' | 'UNANSWERED' | 'ANSWERED' | 'MARKED_FOR_REVIEW';
 
 export interface AptitudeAttempt {
+  assigned: boolean;
   codingMax: number;
   codingDurationSeconds: number;
   phase: 'APTITUDE' | 'CODING_READY' | 'CODING' | 'FINISHED';
@@ -61,15 +65,28 @@ export const createPractice = (questionIds: string[], durationMinutes: number) =
   request<AptitudeAttempt>(`${base}/practice/attempts`, { method: 'POST', body: { questionIds, durationMinutes } });
 
 export const listExams = () => request<AptitudeExam[]>(`${base}/exams`);
+export const unreadAssignments = () => request<number>(`${base}/assigned/unread`);
+export const markAssignmentRead = (id: string) =>
+  request<void>(`${base}/assigned/${id}/read`, { method: 'PUT' });
+export const activeAssessment = () =>
+  request<{ attemptId: string | null }>('/api/attempts/active-assessment');
+export const attemptChangedEvent = 'preppilot:attempt-changed';
+
+async function trackAttempt(response: Promise<AptitudeAttempt>) {
+  const attempt = await response;
+  window.dispatchEvent(new CustomEvent(attemptChangedEvent, { detail: attempt }));
+  return attempt;
+}
+
 export const startExam = (id: string) =>
-  request<AptitudeAttempt>(`${base}/exams/${id}/attempts`, { method: 'POST' });
-export const getAttempt = (id: string) => request<AptitudeAttempt>(`${base}/attempts/${id}`);
+  trackAttempt(request<AptitudeAttempt>(`${base}/exams/${id}/attempts`, { method: 'POST' }));
+export const getAttempt = (id: string) => trackAttempt(request<AptitudeAttempt>(`${base}/attempts/${id}`));
 export const submitAttempt = (id: string) =>
-  request<AptitudeAttempt>(`${base}/attempts/${id}/submit`, { method: 'POST' });
+  trackAttempt(request<AptitudeAttempt>(`${base}/attempts/${id}/submit`, { method: 'POST' }));
 export const startCoding = (id: string) =>
-  request<AptitudeAttempt>(`${base}/attempts/${id}/start-coding`, { method: 'POST' });
+  trackAttempt(request<AptitudeAttempt>(`${base}/attempts/${id}/start-coding`, { method: 'POST' }));
 export const finishCoding = (id: string) =>
-  request<AptitudeAttempt>(`${base}/attempts/${id}/finish-coding`, { method: 'POST' });
+  trackAttempt(request<AptitudeAttempt>(`${base}/attempts/${id}/finish-coding`, { method: 'POST' }));
 export const updateQuestion = (id: string, questionId: string, body: QuestionAction) =>
-  request<AptitudeAttempt>(`${base}/attempts/${id}/questions/${questionId}`, { method: 'PUT', body });
+  trackAttempt(request<AptitudeAttempt>(`${base}/attempts/${id}/questions/${questionId}`, { method: 'PUT', body }));
 

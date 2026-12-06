@@ -32,6 +32,9 @@ public class ExamAttempt {
     @Column(name = "finalized_at")
     private Instant finalizedAt;
 
+    @Column(name = "marks_released_at")
+    private Instant marksReleasedAt;
+
     @Column(name = "aptitude_finished_at")
     private Instant aptitudeFinishedAt;
 

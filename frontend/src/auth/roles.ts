@@ -46,6 +46,7 @@ export function navFor(role: Role): NavItem[] {
         { to: '/student/practice', label: 'Coding practice' },
         { to: '/student/profile', label: 'Profile' },
         { to: '/student/aptitude', label: 'Aptitude' },
+        { to: '/student/assigned-tests', label: 'Assigned tests' },
         { to: '/student/resume', label: 'Resume' },
       ];
     case 'INTERVIEWER':
@@ -54,7 +55,7 @@ export function navFor(role: Role): NavItem[] {
     case 'ADMIN':
       return [{ to: '/admin', label: 'Dashboard', end: true },
         { to: '/admin/assessments', label: 'Assessments' },
-        { to: '/admin/coding-problems', label: 'Coding problems' },
-        { to: '/admin/coding-exams', label: 'Coding marks' }];
+        { to: '/admin/assessment-reviews', label: 'Assessment reviews' },
+      ];
   }
 }

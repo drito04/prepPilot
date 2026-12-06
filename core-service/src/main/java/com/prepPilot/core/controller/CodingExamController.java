@@ -68,9 +68,13 @@ public class CodingExamController {
         var exams = jdbc.queryForList("SELECT exam_id FROM exam_attempts WHERE id=? AND student_id=? AND (coding_expires_at IS NOT NULL OR status <> 'IN_PROGRESS')", UUID.class, attemptId, user.userId());
         if (exams.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "Attempt not found");
         return jdbc.query("""
-                SELECT p.id,p.title,c.max_marks,coalesce(b.awarded_marks,0)
+                SELECT p.id,p.title,c.max_marks,CASE WHEN e.assigned_only THEN review.marks ELSE coalesce(b.awarded_marks,0) END
                 FROM exam_coding_problems c JOIN coding_problems p ON p.id=c.problem_id
-                LEFT JOIN coding_attempt_best_marks b ON b.problem_id=p.id AND b.attempt_id=?
+                JOIN exams e ON e.id=c.exam_id
+                JOIN exam_attempts a ON a.exam_id=e.id AND a.id=?
+                LEFT JOIN coding_attempt_best_marks b ON b.problem_id=p.id AND b.attempt_id=a.id
+                LEFT JOIN assessment_coding_reviews review ON review.problem_id=p.id AND review.attempt_id=a.id
+                    AND a.marks_released_at IS NOT NULL
                 WHERE c.exam_id=? ORDER BY p.title,p.id
                 """, (rs,row) -> new ProblemScore(rs.getObject(1,UUID.class),rs.getString(2),rs.getInt(3),rs.getBigDecimal(4)), attemptId, exams.getFirst());
     }
@@ -80,9 +84,11 @@ public class CodingExamController {
     public List<ExamResult> history(@AuthenticationPrincipal AuthPrincipal user, @PathVariable UUID attemptId,
                                     @PathVariable UUID problemId) {
         return jdbc.query("""
-                SELECT id,verdict,tests_passed,tests_total,runtime_ms,compile_output,awarded_marks,max_marks,language,created_at
-                FROM code_submissions WHERE user_id=? AND attempt_id=? AND problem_id=?
-                ORDER BY created_at DESC,id DESC LIMIT 100
+                SELECT s.id,verdict,tests_passed,tests_total,runtime_ms,compile_output,
+                    CASE WHEN e.assigned_only THEN NULL ELSE s.awarded_marks END,max_marks,language,created_at
+                FROM code_submissions s JOIN exam_attempts a ON a.id=s.attempt_id JOIN exams e ON e.id=a.exam_id
+                WHERE s.user_id=? AND s.attempt_id=? AND s.problem_id=?
+                ORDER BY s.created_at DESC,s.id DESC LIMIT 100
                 """, (rs,row) -> new ExamResult(rs.getObject(1,UUID.class),rs.getString(2),rs.getInt(3),
                 rs.getInt(4),rs.getObject(5,Integer.class),rs.getString(6),rs.getBigDecimal(7),rs.getInt(8),CodeLanguage.valueOf(rs.getString(9)),rs.getObject(10,java.time.OffsetDateTime.class)),
                 user.userId(),attemptId,problemId);
@@ -97,8 +103,10 @@ public class CodingExamController {
         }
         var marks = jdbc.queryForList("""
                 SELECT c.max_marks FROM exam_attempts a JOIN exam_coding_problems c ON c.exam_id=a.exam_id
+                JOIN exams e ON e.id=a.exam_id
                 WHERE a.id=? AND a.student_id=? AND c.problem_id=? AND a.status='IN_PROGRESS'
                 AND a.coding_expires_at > clock_timestamp()
+                AND (e.closes_at IS NULL OR e.closes_at > clock_timestamp())
                 """, Integer.class, attempt,user,problem);
         if (marks.isEmpty()) throw new ApiException(HttpStatus.CONFLICT, "This attempt is closed or the problem is unavailable");
         return marks.getFirst();
@@ -131,12 +139,15 @@ public class CodingExamController {
         // Serialize submission admission with attempt finalization. Judge time does not penalize the student.
         int marks = allocation(user.userId(), attemptId, problemId, true);
         var result = practice.gradeAssessment(problemId, answer.sourceCode(), answer.language(), true);
+        boolean manual = Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT e.assigned_only FROM exams e JOIN exam_attempts a ON a.exam_id=e.id WHERE a.id=?
+                """, Boolean.class, attemptId));
         return jdbc.queryForObject("""
                 INSERT INTO code_submissions(user_id,problem_id,language,source_code,verdict,tests_passed,tests_total,
                     runtime_ms,compile_output,attempt_id,max_marks) VALUES (?,?,?,?,?,?,?,?,?,?,?)
                 RETURNING id,awarded_marks,created_at
                 """, (rs,row) -> new ExamResult(rs.getObject(1,UUID.class),result.verdict(),result.testsPassed(),
-                        result.testsTotal(),result.runtimeMs(),result.compileOutput(),rs.getBigDecimal(2),marks,answer.language(),rs.getObject(3,java.time.OffsetDateTime.class)),
+                        result.testsTotal(),result.runtimeMs(),result.compileOutput(),manual ? null : rs.getBigDecimal(2),marks,answer.language(),rs.getObject(3,java.time.OffsetDateTime.class)),
                 user.userId(),problemId,answer.language().name(),answer.sourceCode(),result.verdict(),result.testsPassed(),
                 result.testsTotal(),result.runtimeMs(),result.compileOutput(),attemptId,marks);
     }

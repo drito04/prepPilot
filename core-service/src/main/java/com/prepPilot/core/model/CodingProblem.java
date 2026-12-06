@@ -16,6 +16,9 @@ import java.util.UUID;
 @Getter @Setter @NoArgsConstructor
 public class CodingProblem {
 
+    @Column(name = "json_io", nullable = false)
+    private boolean jsonIo;
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;

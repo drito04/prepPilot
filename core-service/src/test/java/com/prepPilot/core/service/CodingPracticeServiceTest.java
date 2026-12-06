@@ -31,6 +31,11 @@ class CodingPracticeServiceTest {
         assertNotNull(practice.assessmentProblem(id));
         verifyNoInteractions(runner,jdbc);
         problem.setVisibility(com.prepPilot.core.model.ProblemVisibility.PRACTICE);
+        assertThrows(com.prepPilot.core.exception.ApiException.class, () -> practice.problem(id));
+        var sampleCase = new TestCase();
+        sampleCase.setInputData("1");
+        sampleCase.setExpectedOutput("1");
+        problem.addTestCase(sampleCase);
         assertNotNull(practice.problem(id));
         assertThrows(com.prepPilot.core.exception.ApiException.class, () -> practice.assessmentProblem(id));
         assertThrows(com.prepPilot.core.exception.ApiException.class, () -> practice.gradeAssessment(id,"print(1)",PYTHON,true));

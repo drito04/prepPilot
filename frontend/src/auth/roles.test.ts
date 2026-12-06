@@ -19,6 +19,7 @@ describe('navFor', () => {
       '/student/practice',
       '/student/profile',
       '/student/aptitude',
+      '/student/assigned-tests',
       '/student/resume',
     ]);
   });

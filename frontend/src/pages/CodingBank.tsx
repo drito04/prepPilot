@@ -14,7 +14,11 @@ const adminApi = '/api' + adminPath;
 const levels = ['EASY', 'MEDIUM', 'HARD'];
 const visibilityLabels = { PRACTICE: 'Practice', ASSESSMENT_ONLY: 'Assessment only', BOTH: 'Both' };
 type Visibility = keyof typeof visibilityLabels;
-interface Summary { id: string; title: string; topic: string; difficulty: string; active: boolean; visibility: Visibility; solved?: boolean }
+interface Summary { id: string; title: string; topic: string; difficulty: string; active: boolean; visibility: Visibility; solved?: boolean; tags?: string[] }
+function tagsFor(problem: Summary): string[] {
+  return problem.tags?.length ? problem.tags : [problem.topic];
+}
+
 interface Topic { id: string; name: string }
 interface Test { input: string; expectedOutput: string; hidden: boolean }
 interface Form {
@@ -45,13 +49,15 @@ export function CodingBank({ admin = false }: { admin?: boolean }) {
   const search = query.trim().toLowerCase();
   const filtered = Boolean(query || topic || level);
   const topicCounts = new Map<string, number>();
-  for (const problem of list.data ?? []) topicCounts.set(problem.topic, (topicCounts.get(problem.topic) ?? 0) + 1);
+  for (const problem of list.data ?? []) {
+    for (const tag of new Set(tagsFor(problem))) topicCounts.set(tag, (topicCounts.get(tag) ?? 0) + 1);
+  }
   const topics = [...topicCounts.keys()].sort();
   const progress = !admin && list.data?.every(problem => typeof problem.solved === 'boolean') ? list.data : undefined;
   const solvedCount = progress?.filter(problem => problem.solved).length ?? 0;
-  const rows = list.data?.filter(problem => (!topic || problem.topic === topic)
+  const rows = list.data?.filter(problem => (!topic || tagsFor(problem).includes(topic) || (!topics.includes(topic) && problem.topic === topic))
     && (!level || problem.difficulty === level)
-    && (!search || `${problem.title} ${problem.topic}`.toLowerCase().includes(search)));
+    && (!search || [problem.title, problem.topic, ...(problem.tags ?? [])].some((text) => text.toLowerCase().includes(search))));
   const filterClass = 'min-w-0 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm';
   const returnTo = '/student/practice' + (params.size ? '?' + params.toString() : '');
   const slugs = codingProblemSlugs(list.data ?? []);
@@ -89,13 +95,13 @@ export function CodingBank({ admin = false }: { admin?: boolean }) {
         <div className="grid gap-3 border-b border-slate-200 p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))]">
           <label className="grid gap-1 text-sm font-medium sm:col-span-2 lg:col-span-1">
             Search problems
-            <input className={filterClass} type="search" placeholder="Title or topic" value={query}
+            <input className={filterClass} type="search" placeholder="Title or tag" value={query}
               onChange={event => updateFilter('q', event.target.value)} />
           </label>
           <label className="grid gap-1 text-sm font-medium">
-            Topic
+            Tag
             <select className={filterClass} value={topic} onChange={event => updateFilter('topic', event.target.value)}>
-              <option value="">All topics</option>
+              <option value="">All tags</option>
               {topic && !topics.includes(topic) && <option value={topic}>{topic}</option>}
               {topics.map(value => <option key={value}>{value}</option>)}
             </select>
@@ -117,7 +123,6 @@ export function CodingBank({ admin = false }: { admin?: boolean }) {
           <table className="w-full table-fixed border-collapse text-sm">
             <thead className="bg-slate-50 text-left text-xs text-slate-600">
               <tr><th className="px-4 py-3" scope="col">Problem</th>
-                <th className="hidden w-[28%] px-3 py-3 sm:table-cell" scope="col">Topic</th>
                 <th className="w-18 px-2 py-3 sm:w-25" scope="col">Difficulty</th></tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
@@ -127,10 +132,11 @@ export function CodingBank({ admin = false }: { admin?: boolean }) {
                     to={admin ? `${adminPath}/${problem.id}` : `${dsaPath}/${slugs.get(problem.id)}`}
                     state={admin ? undefined : { returnTo }}>{problem.title}</Link>
                   {problem.solved && <span className="ml-2 text-xs text-green-800" title="Solved">✓<span className="sr-only"> Solved</span></span>}
-                  <span className="mt-0.5 block wrap-anywhere text-xs font-normal text-slate-600 sm:hidden">{problem.topic}</span>
+                  <span className="mt-1 flex flex-wrap gap-1">
+                    {tagsFor(problem).map((tag) => <span key={tag} className="rounded bg-slate-100 px-2 py-0.5 text-xs">{tag}</span>)}
+                  </span>
                   {admin && <span className="mt-0.5 block text-xs font-normal text-slate-600">{visibilityLabels[problem.visibility] ?? 'Both'} · {problem.active ? 'Active' : 'Archived'}</span>}
                 </th>
-                <td className="hidden wrap-anywhere px-3 py-3 text-slate-600 sm:table-cell">{problem.topic}</td>
                 <td className="px-2 py-3"><CodingDifficulty difficulty={problem.difficulty} /></td>
               </tr>)}
             </tbody>
@@ -138,8 +144,8 @@ export function CodingBank({ admin = false }: { admin?: boolean }) {
         ) : <p className="p-8 text-center text-sm text-slate-600">{filtered ? 'No matching coding problems. Try a different search or filter.' : 'No coding problems are available yet.'}</p>}
       </div>}
       </div>
-      {!admin && topics.length > 0 && <aside className="hidden rounded-xl border border-slate-200 bg-white p-4 xl:sticky xl:top-4 xl:block" aria-label="Browse by topic">
-        <h2 className="mb-3 font-semibold">Browse by topic</h2>
+      {!admin && topics.length > 0 && <aside className="hidden rounded-xl border border-slate-200 bg-white p-4 xl:sticky xl:top-4 xl:block" aria-label="Browse by tag">
+        <h2 className="mb-3 font-semibold">Browse by tag</h2>
         <div className="flex max-h-86 flex-wrap gap-1 overflow-y-auto xl:flex-col xl:flex-nowrap">
           {topics.map(name => <button key={name} type="button" aria-pressed={topic === name}
             className="flex items-center justify-between gap-3 rounded-lg border border-transparent px-2.5 py-1.5 text-left text-sm hover:bg-slate-100 aria-pressed:border-slate-200 aria-pressed:bg-brand-50 aria-pressed:text-brand-700"

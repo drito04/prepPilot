@@ -1,8 +1,12 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { navFor } from '../auth/roles';
+import { unreadAssignments } from '../api/aptitude';
 import { useAuth } from '../auth/useAuth';
 import { motionAllowed, useMediaQuery } from '../hooks/useMediaQuery';
+import { useAssignedAssessment } from '../hooks/useAssignedAssessment';
+import { leaveAssessmentFullscreen } from '../lib/assessmentFullscreen';
+import { AssessmentGuard } from './AssessmentGuard';
 import { Logo } from './Logo';
 import { isDsaQuestionPath } from '../lib/codingPaths';
 
@@ -13,22 +17,56 @@ const navIcons: Record<string, string> = {
   Profile: '♙',
   Aptitude: '✓',
   Assessments: '▤',
+  'Assigned tests': '▣',
 };
 
 export function Layout() {
   const { user, signOut, accountMenu } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { attemptId, canShowPage } = useAssignedAssessment(user?.role === 'STUDENT' ? user.id : undefined);
+  useEffect(() => {
+    if (!attemptId && !/^\/student\/(?:aptitude\/attempts\/[^/]+|attempts\/[^/]+\/coding(?:\/[^/]+)?)\/?$/.test(pathname)) {
+      leaveAssessmentFullscreen();
+    }
+  }, [attemptId, pathname]);
+
+  const wasInAssessment = useRef(false);
+  useEffect(() => {
+    if (wasInAssessment.current && !attemptId) leaveAssessmentFullscreen();
+    wasInAssessment.current = Boolean(attemptId);
+  }, [attemptId]);
+
   const focusedQuestion = isDsaQuestionPath(pathname);
   const codingWorkspace = pathname === '/student/practice' || pathname.startsWith('/student/practice/')
     || /^\/student\/attempts\/[^/]+\/coding(?:\/|$)/.test(pathname);
   const main = useRef<HTMLElement>(null);
   const canAnimate = useMediaQuery(motionAllowed);
   const links = user ? navFor(user.role) : [];
+  const [unread, setUnread] = useState(0);
   const [dark, setDark] = useState(() => {
     const saved = window.localStorage.getItem(themeKey);
     return saved !== 'light';
   });
+
+  useEffect(() => {
+    if (user?.role !== 'STUDENT') return;
+    let active = true;
+    function refresh() {
+      unreadAssignments().then((count) => {
+        if (active && typeof count === 'number') setUnread(count);
+      }).catch(() => {});
+    }
+    const initial = window.setTimeout(refresh, 300);
+    const timer = window.setInterval(refresh, 15000);
+    window.addEventListener('assignment-read', refresh);
+    return () => {
+      active = false;
+      window.clearTimeout(initial);
+      window.clearInterval(timer);
+      window.removeEventListener('assignment-read', refresh);
+    };
+  }, [user?.id, user?.role]);
 
   useLayoutEffect(() => {
     const element = main.current;
@@ -59,15 +97,15 @@ export function Layout() {
 
   const themeLabel = dark ? 'Switch to light mode' : 'Switch to dark mode';
 
-  if (focusedQuestion) return (
+  if (focusedQuestion && !attemptId) return (
     <main ref={main} className="app-workspace app-dark min-h-svh bg-[#101113] p-0 text-slate-900">
       <Outlet />
     </main>
   );
 
   return (
-    <div className={`app-workspace grid min-h-screen grid-cols-[3.5rem_minmax(0,1fr)] bg-slate-50 text-slate-900 md:grid-cols-[13rem_minmax(0,1fr)] ${dark ? 'app-dark' : ''}`}>
-      <aside className="prep-sidebar sticky top-0 flex h-dvh flex-col gap-6 overflow-y-auto border-r border-slate-200 bg-white px-2 py-4 md:px-4">
+    <div className={`app-workspace grid min-h-screen bg-slate-50 text-slate-900 ${attemptId ? 'grid-cols-1' : 'grid-cols-[3.5rem_minmax(0,1fr)] md:grid-cols-[13rem_minmax(0,1fr)]'} ${dark ? 'app-dark' : ''}`}>
+      {!attemptId && <aside className="prep-sidebar sticky top-0 flex h-dvh flex-col gap-6 overflow-y-auto border-r border-slate-200 bg-white px-2 py-4 md:px-4">
         <Link to="/" aria-label="PrepPilot home" className="workspace-brand rounded-md">
           <span className="hidden md:block"><Logo className="text-xl" /></span>
           <span aria-hidden="true" className="grid size-10 place-items-center rounded-xl bg-brand-600 font-bold text-white md:hidden">P</span>
@@ -86,14 +124,19 @@ export function Layout() {
                 }>
                 <span aria-hidden="true" className="w-5 text-center text-lg leading-none">{navIcons[link.label] ?? '•'}</span>
                 <span className="sr-only md:not-sr-only">{link.label}</span>
+                {link.to === '/student/assigned-tests' && unread > 0 && (
+                  <span className="rounded-full bg-brand-600 px-1.5 text-xs text-white">
+                    {unread}<span className="sr-only"> unread notifications</span>
+                  </span>
+                )}
               </NavLink>
             ))}
           </nav>
         </div>
-      </aside>
+      </aside>}
 
       <div className="workspace-main min-w-0">
-        <header className="border-b border-slate-200 bg-white">
+        {!attemptId && <header className="border-b border-slate-200 bg-white">
           <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:px-6">
             <span className="min-w-0 truncate text-sm font-medium">{user?.fullName}</span>
             <div className="flex shrink-0 items-center gap-2">
@@ -108,9 +151,10 @@ export function Layout() {
               </button>}
             </div>
           </div>
-        </header>
+        </header>}
         <main ref={main} className={`mx-auto px-3 sm:px-6 ${codingWorkspace ? 'max-w-[100rem] py-4 sm:py-5' : 'max-w-6xl py-6 sm:py-8'}`}>
-          <Outlet />
+          {attemptId && <AssessmentGuard key={attemptId} attemptId={attemptId} />}
+          {canShowPage && <Outlet />}
         </main>
       </div>
     </div>

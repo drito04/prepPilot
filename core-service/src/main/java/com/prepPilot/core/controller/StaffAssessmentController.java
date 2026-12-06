@@ -25,7 +25,8 @@ import java.util.UUID;
 public class StaffAssessmentController {
     private final JdbcTemplate jdbc;
 
-    public record BankItem(UUID id, String topic, String difficulty, String company) {}
+    public record BankItem(UUID id, String topic, String difficulty, String company, String label,
+                           boolean assignable, List<String> tags) {}
     public record Topic(UUID id, String name, String category) {}
     public record Bank(List<BankItem> aptitude, List<BankItem> coding, List<Topic> topics) {}
     public record Aptitude(@NotNull UUID topicId, @NotNull Difficulty difficulty,
@@ -42,6 +43,8 @@ public class StaffAssessmentController {
                          @Size(max=100) String company, @Size(max=8000) String constraints, @NotNull @Size(min=2,max=25) List<@NotNull @Valid TestCase> cases,
                          @Min(1) @Max(1000) Integer maxMarks) {}
     public record Create(@NotBlank @Size(max=200) String title, @NotNull @Min(1) @Max(180) Integer durationMinutes,
+                         @Future(message="must be in the future, or leave it blank to open now") java.time.Instant scheduledAt,
+                         @NotNull(message="is required") @Future(message="must be in the future") java.time.Instant closesAt,
                          @Min(1) @Max(180) Integer codingDurationMinutes,
                          Map<@NotNull UUID, @NotNull @Min(1) @Max(1000) Integer> codingMarks,
                          @NotNull @Size(min=1,max=500) List<@NotNull UUID> studentIds,
@@ -58,20 +61,20 @@ public class StaffAssessmentController {
                     nullif(concat_ws(', ',
                         CASE WHEN 'tcs-nqt'=ANY(q.tags) THEN 'TCS NQT' END,
                         CASE WHEN 'cognizant'=ANY(q.tags) THEN 'Cognizant' END,
-                        CASE WHEN 'ltimindtree'=ANY(q.tags) THEN 'LTIMindtree' END), ''))
+                        CASE WHEN 'ltimindtree'=ANY(q.tags) THEN 'LTIMindtree' END), '')),q.statement,TRUE
                 FROM questions q JOIN topics t ON t.id=q.topic_id
                 WHERE q.active AND (q.correct_text IS NOT NULL OR
                     ((SELECT count(*) FROM question_options o WHERE o.question_id=q.id) >= 2
                     AND EXISTS (SELECT 1 FROM question_options o WHERE o.question_id=q.id AND o.is_correct)))
                 ORDER BY t.name,q.difficulty,q.id
-                """, this::bankItem),
+                """, (r,i) -> bankItem(r, false)),
                 jdbc.query("""
-                SELECT p.id,t.name,p.difficulty,p.company FROM coding_problems p JOIN topics t ON t.id=p.topic_id
+                SELECT p.id,t.name,p.difficulty,p.company,p.title,TRUE,p.statement
+                FROM coding_problems p JOIN topics t ON t.id=p.topic_id
                 WHERE p.active AND p.visibility IN ('BOTH','ASSESSMENT_ONLY')
-                    AND EXISTS (SELECT 1 FROM test_cases c WHERE c.problem_id=p.id AND c.is_hidden)
                     AND EXISTS (SELECT 1 FROM test_cases c WHERE c.problem_id=p.id AND NOT c.is_hidden)
-                ORDER BY t.name,p.difficulty,p.id
-                """, this::bankItem),
+                ORDER BY lower(p.title),p.id
+                """, (r,i) -> bankItem(r, true)),
                 jdbc.query("SELECT id,name,category FROM topics ORDER BY category,name",
                         (r,i) -> new Topic(r.getObject(1,UUID.class),r.getString(2),r.getString(3))));
     }
@@ -80,6 +83,10 @@ public class StaffAssessmentController {
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
     public Created create(@AuthenticationPrincipal AuthPrincipal staff, @Valid @RequestBody Create request) {
+        java.time.Instant opensAt = request.scheduledAt() == null ? java.time.Instant.now() : request.scheduledAt();
+        if (!request.closesAt().isAfter(opensAt)) {
+            throw bad("The closing time must be after the scheduled start");
+        }
         Bank bank = bank();
         validateIds(request.aptitudeIds(), bank.aptitude(), "aptitude");
         validateIds(request.codingIds(), bank.coding(), "coding");
@@ -103,8 +110,11 @@ public class StaffAssessmentController {
 
         UUID exam = UUID.randomUUID();
         int codingMinutes = request.codingDurationMinutes() == null ? 30 : request.codingDurationMinutes();
-        jdbc.update("INSERT INTO exams(id,title,duration_seconds,coding_duration_seconds,published,assigned_only) VALUES(?,?,?,?,TRUE,TRUE)",
-                exam, request.title().strip(), request.durationMinutes() * 60, codingMinutes * 60);
+        jdbc.update("""
+                INSERT INTO exams(id,title,duration_seconds,coding_duration_seconds,published,assigned_only,scheduled_at,closes_at)
+                VALUES(?,?,?,?,TRUE,TRUE,?,?)
+                """, exam, request.title().strip(), request.durationMinutes() * 60, codingMinutes * 60,
+                databaseTime(opensAt), databaseTime(request.closesAt()));
         int order = 0;
         for (UUID id : request.aptitudeIds()) assignQuestion(exam, id, ++order);
         for (Aptitude item : request.customAptitude()) assignQuestion(exam, createQuestion(staff.userId(), item), ++order);
@@ -117,13 +127,20 @@ public class StaffAssessmentController {
         return new Created(exam, students.size());
     }
 
-    private BankItem bankItem(java.sql.ResultSet r, int index) throws java.sql.SQLException {
-        return new BankItem(r.getObject(1,UUID.class),r.getString(2),r.getString(3),r.getString(4));
+    private BankItem bankItem(java.sql.ResultSet r, boolean coding) throws java.sql.SQLException {
+        String topic = r.getString(2);
+        String label = r.getString(5);
+        return new BankItem(r.getObject(1,UUID.class),topic,r.getString(3),r.getString(4),label,r.getBoolean(6),
+                coding ? com.prepPilot.core.dto.CodingTags.from(topic,label,r.getString(7)) : List.of());
+    }
+
+    private java.time.OffsetDateTime databaseTime(java.time.Instant instant) {
+        return instant == null ? null : instant.atOffset(java.time.ZoneOffset.UTC);
     }
 
     private void validateIds(List<UUID> ids, List<BankItem> bank, String kind) {
         var available = new HashSet<UUID>();
-        bank.forEach(item -> available.add(item.id()));
+        bank.stream().filter(BankItem::assignable).forEach(item -> available.add(item.id()));
         if (new HashSet<>(ids).size() != ids.size() || !available.containsAll(ids)) {
             throw bad("Invalid or duplicate " + kind + " selection");
         }

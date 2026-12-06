@@ -31,6 +31,7 @@ interface RequestOptions {
   /** Attach the stored token. Set to false for public endpoints such as login. */
   auth?: boolean;
   responseType?: 'blob';
+  keepalive?: boolean;
 }
 
 function fallbackMessage(status: number): string {
@@ -72,6 +73,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     response = await fetch(path, {
       method,
       headers,
+      keepalive: options.keepalive,
       body: multipart ? body : body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {

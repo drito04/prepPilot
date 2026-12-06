@@ -56,22 +56,26 @@ public class AptitudeExamService {
 
     @Transactional(readOnly = true)
     public List<AptitudeExamSummary> listPublished(UUID studentId) {
-        var assigned = new HashSet<>(jdbc.queryForList(
-                "SELECT exam_id FROM exam_student_assignments WHERE student_id=?", UUID.class, studentId));
+        Map<UUID, Boolean> assigned = new HashMap<>();
+        jdbc.query("SELECT exam_id,notification_read_at FROM exam_student_assignments WHERE student_id=?",
+                row -> { assigned.put(row.getObject(1, UUID.class), row.getObject(2) == null); }, studentId);
         List<Exam> published = exams.findAllByPublishedTrueOrderByTitleAscIdAsc().stream()
-                .filter(exam -> !exam.isAssignedOnly() || assigned.contains(exam.getId()))
+                .filter(exam -> !exam.isAssignedOnly() || assigned.containsKey(exam.getId()))
                 .filter(exam -> !DEMO_EXAM_ID.equals(exam.getId()))
                 .toList();
         Map<UUID, AptitudeExamSummary.AttemptSummary> studentAttempts = new HashMap<>();
         for (ExamAttempt attempt : attempts.findAllByStudentIdAndExamIdIn(
                 studentId, published.stream().map(Exam::getId).toList())) {
             studentAttempts.put(attempt.getExamId(), new AptitudeExamSummary.AttemptSummary(
-                    attempt.getId(), attempt.getStatus(), attempt.getScore()));
+                    attempt.getId(), attempt.getStatus(),
+                    assigned.containsKey(attempt.getExamId()) && attempt.getMarksReleasedAt() == null ? null : attempt.getScore()));
         }
         return published.stream()
                 .map(exam -> new AptitudeExamSummary(exam.getId(), exam.getTitle(), exam.getDurationSeconds(),
                         examQuestions.countByExamId(exam.getId()), examQuestions.countByExamId(exam.getId()) + codingMax(exam.getId()), studentAttempts.get(exam.getId()), exam.isAssignedOnly(),
-                        codingMax(exam.getId()) > 0 ? exam.getCodingDurationSeconds() : 0))
+                        codingMax(exam.getId()) > 0 ? exam.getCodingDurationSeconds() : 0,
+                        exam.getScheduledAt(), exam.getScheduledAt() != null && assigned.getOrDefault(exam.getId(), false),
+                        exam.getClosesAt()))
                 .toList();
     }
 
@@ -88,7 +92,29 @@ public class AptitudeExamService {
                 "SELECT EXISTS(SELECT 1 FROM completed_student_profiles WHERE user_id=?)", Boolean.class, studentId))) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Complete your student profile before starting a test");
         }
+        if (exam.getScheduledAt() != null && Instant.now().isBefore(exam.getScheduledAt())) {
+            throw new ApiException(HttpStatus.CONFLICT, "This assessment has not opened yet");
+        }
+        if (exam.getClosesAt() != null && !Instant.now().isBefore(exam.getClosesAt())) {
+            var existing = attempts.findByExamIdAndStudentId(examId, studentId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "This assessment has closed"));
+            return respond(existing, loadQuestions(examId), Instant.now(), Completion.NONE);
+        }
         return openAttempt(exam, studentId, loadQuestions(examId));
+    }
+
+    public long unreadAssignments(UUID studentId) {
+        return jdbc.queryForObject("""
+                SELECT count(*) FROM exam_student_assignments a JOIN exams e ON e.id=a.exam_id
+                WHERE a.student_id=? AND a.notification_read_at IS NULL AND e.published AND e.scheduled_at IS NOT NULL
+                """, Long.class, studentId);
+    }
+
+    public void acknowledgeAssignment(UUID studentId, UUID examId) {
+        jdbc.update("""
+                UPDATE exam_student_assignments SET notification_read_at=now()
+                WHERE student_id=? AND exam_id=? AND notification_read_at IS NULL
+                """, studentId, examId);
     }
 
     @Transactional(readOnly = true)
@@ -152,7 +178,9 @@ public class AptitudeExamService {
         }
 
         Instant now = Instant.now();
-        attempts.insertIfAbsent(examId, studentId, now, now.plusSeconds(exam.getDurationSeconds()));
+        Instant deadline = limit(now.plusSeconds(exam.getDurationSeconds()), exam.getClosesAt());
+        if (!deadline.isAfter(now)) throw new ApiException(HttpStatus.CONFLICT, "This assessment has closed");
+        attempts.insertIfAbsent(examId, studentId, now, deadline);
         ExamAttempt attempt = attempts.findByExamIdAndStudentId(examId, studentId).orElseThrow();
         return respond(attempt, content, Instant.now(), Completion.NONE);
     }
@@ -173,13 +201,16 @@ public class AptitudeExamService {
     public AptitudeAttemptResponse startCoding(UUID attemptId, UUID studentId) {
         ExamAttempt attempt = ownedAttempt(attemptId, studentId);
         Instant now = Instant.now();
+        var exam = exams.findById(attempt.getExamId()).orElseThrow();
+        if (exam.getClosesAt() != null && !now.isBefore(exam.getClosesAt())) {
+            return respond(attempt, loadQuestions(attempt.getExamId()), now, Completion.NONE);
+        }
         if (attempt.getStatus() == ExamAttemptStatus.IN_PROGRESS) {
             if (attempt.getAptitudeFinishedAt() == null) {
                 throw new ApiException(HttpStatus.CONFLICT, "Finish aptitude before starting coding");
             }
             if (attempt.getCodingExpiresAt() == null) {
-                var exam = exams.findById(attempt.getExamId()).orElseThrow();
-                attempt.setCodingExpiresAt(now.plusSeconds(exam.getCodingDurationSeconds())
+                attempt.setCodingExpiresAt(limit(now.plusSeconds(exam.getCodingDurationSeconds()), exam.getClosesAt())
                         .truncatedTo(java.time.temporal.ChronoUnit.MICROS));
             }
         }
@@ -282,10 +313,11 @@ public class AptitudeExamService {
             attempt.setAptitudeFinishedAt(now);
         }
         Instant deadline = attempt.getCodingExpiresAt() == null ? attempt.getExpiresAt() : attempt.getCodingExpiresAt();
-        boolean expired = !now.isBefore(deadline);
+        boolean windowClosed = exam.getClosesAt() != null && !now.isBefore(exam.getClosesAt());
+        boolean expired = windowClosed || !now.isBefore(deadline);
         boolean finalizeAptitudeOnly = codingMax == 0 && aptitudeDone;
         boolean finalizeCombined = attempt.getCodingExpiresAt() != null && (completion == Completion.CODING || expired);
-        if (active && (finalizeAptitudeOnly || finalizeCombined)) {
+        if (active && (windowClosed || finalizeAptitudeOnly || finalizeCombined)) {
             int score = 0;
             for (Question question : content) {
                 AttemptAnswer answer = byQuestion.get(question.getId());
@@ -329,8 +361,13 @@ public class AptitudeExamService {
         return new AptitudeAttemptResponse(attempt.getId(), attempt.getExamId(), attempt.getStatus(),
                 attempt.getStartedAt(), deadline, now,
                 content.stream().map(StudentQuestionView::from).toList(), candidateName, remaining,
-                progress, attempt.getFinalizedAt(), attempt.getScore(), content.size() + codingMax, codingMax,
-                examType(exam), phase, codingMax > 0 ? exam.getCodingDurationSeconds() : 0);
+                progress, attempt.getFinalizedAt(), exam.isAssignedOnly() && attempt.getMarksReleasedAt() == null ? null : attempt.getScore(),
+                content.size() + codingMax, codingMax,
+                examType(exam), phase, codingMax > 0 ? exam.getCodingDurationSeconds() : 0, exam.isAssignedOnly());
+    }
+
+    private Instant limit(Instant deadline, Instant closesAt) {
+        return closesAt != null && closesAt.isBefore(deadline) ? closesAt : deadline;
     }
 
     private boolean isCorrect(Question question, AttemptAnswer answer) {
