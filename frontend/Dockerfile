@@ -4,6 +4,7 @@ COPY package*.json ./
 # Resolve platform-specific optional dependencies inside the Alpine build.
 RUN npm install --no-audit --no-fund
 COPY . .
+ARG VITE_CLERK_PUBLISHABLE_KEY
 RUN npm run build
 
 FROM nginx:1.27-alpine

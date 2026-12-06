@@ -1,4 +1,5 @@
 import type { Role } from '../api/types';
+import { isDsaQuestionPath } from '../lib/codingPaths';
 
 export interface NavItem {
   to: string;
@@ -16,6 +17,25 @@ export function homePathFor(role: Role): string {
     case 'ADMIN':
       return '/admin';
   }
+}
+
+export function loginReturnPath(value: unknown) {
+  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return '';
+  const origin = 'https://preppilot.invalid';
+  try {
+    const url = new URL(value, origin);
+    if (url.origin !== origin || (!/^\/(student|interviewer|admin)(?:\/|$)/.test(url.pathname) && !isDsaQuestionPath(url.pathname))) return '';
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return '';
+  }
+}
+
+export function destinationFor(role: Role, requested: unknown) {
+  const home = homePathFor(role);
+  const safe = loginReturnPath(requested);
+  const path = safe.split(/[?#]/, 1)[0];
+  return path === home || path.startsWith(home + '/') || (role === 'STUDENT' && isDsaQuestionPath(path)) ? safe : home;
 }
 
 export function navFor(role: Role): NavItem[] {

@@ -24,7 +24,7 @@ export function createApp({ config, redis }) {
   });
 
   // Diagnostic routes: they prove the middleware works. Nginx does not route them (only /socket.io).
-  const auth = requireAuth(config.jwtSecret);
+  const auth = requireAuth(config);
   app.get("/whoami", auth, (req, res) =>
     res.json({ userId: req.user.userId, role: req.user.role }),
   );

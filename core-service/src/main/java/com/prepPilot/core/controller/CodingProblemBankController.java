@@ -6,6 +6,7 @@ import com.prepPilot.core.model.*;
 import com.prepPilot.core.repository.CodingProblemRepository;
 import com.prepPilot.core.repository.TopicRepository;
 import com.prepPilot.core.security.AuthPrincipal;
+import com.prepPilot.core.service.CodingPracticeService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ import java.util.UUID;
 public class CodingProblemBankController {
     private final CodingProblemRepository problems;
     private final TopicRepository topics;
+    private final CodingPracticeService practice;
 
     public record Case(@NotNull String input, @NotNull String expectedOutput, @NotNull Boolean hidden) {}
     public record Form(@NotNull UUID topicId, @NotBlank @Size(max=200) String title, @NotBlank String statement,
@@ -35,9 +37,13 @@ public class CodingProblemBankController {
 
     @GetMapping("/coding-problems")
     @PreAuthorize("hasRole('STUDENT')")
-    public List<CodingProblemSummary> practiceList(@RequestParam(required=false) UUID topicId,
+    public List<CodingProblemSummary> practiceList(@AuthenticationPrincipal AuthPrincipal user,
+                                                   @RequestParam(required=false) UUID topicId,
                                                    @RequestParam(required=false) Difficulty difficulty) {
-        return problems.summaries(false, topicId, difficulty);
+        var solved = practice.solvedProblemIds(user.userId());
+        return problems.summaries(false, topicId, difficulty).stream()
+                .map(problem -> problem.withSolved(solved.contains(problem.id())))
+                .toList();
     }
 
     @GetMapping("/admin/coding-problems")

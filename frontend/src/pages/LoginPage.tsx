@@ -4,7 +4,7 @@ import { login } from '../api/auth';
 import { ApiError } from '../api/client';
 import { toFieldErrors } from '../api/fieldErrors';
 import { EMAIL_NOT_VERIFIED } from '../auth/constants';
-import { homePathFor } from '../auth/roles';
+import { destinationFor } from '../auth/roles';
 import { useAuth } from '../auth/useAuth';
 import { Alert } from '../components/Alert';
 import { AuthCard } from '../components/AuthCard';
@@ -30,8 +30,7 @@ export function LoginPage() {
 
   // Already signed in (or just signed in): go to the page they asked for, or their role's home.
   if (user) {
-    const home = homePathFor(user.role);
-    return <Navigate to={state.from?.startsWith(home) ? state.from : home} replace />;
+    return <Navigate to={destinationFor(user.role, state.from)} replace />;
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {

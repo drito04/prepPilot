@@ -1,46 +1,42 @@
-import { Link, Navigate, Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
 import { PublicOnly } from './auth/PublicOnly';
 import { RequireAuth } from './auth/RequireAuth';
-import { homePathFor } from './auth/roles';
-import { useAuth } from './auth/useAuth';
 import { Layout } from './components/Layout';
-import { linkClass } from './components/linkStyles';
-import { RoleHome } from './components/RoleHome';
-import { ResumeDashboardCard } from './components/resume/ResumeDashboardCard';
+import { DashboardCard, RoleHome } from './components/RoleHome';
 import { ResumePage } from './pages/ResumePage';
 import { ForbiddenPage } from './pages/ForbiddenPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
+import { ClerkAuthPage } from './pages/ClerkAuthPage';
+import { LandingPage } from './pages/LandingPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { CampusProfilePage } from './pages/CampusProfilePage';
 import { StaffAssessmentsPage } from './pages/StaffAssessmentsPage';
+import { StudentDashboard } from './pages/StudentDashboard';
 import { ExamCodingAllocation } from './pages/ExamCodingAllocation';
 import { AptitudeAttemptPage } from './pages/AptitudeAttemptPage';
 import { AptitudePage } from './pages/AptitudePage';
 import { AttemptCoding } from './pages/AttemptCoding';
 import { PracticePage } from './pages/PracticePage';
+import { DsaPracticePage } from './pages/DsaPracticePage';
+import { dsaPath } from './lib/codingPaths';
 import { CodingBank, ProblemEditor } from './pages/CodingBank';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { VerifyEmailPage } from './pages/VerifyEmailPage';
 
-function RootRedirect() {
-  const { user } = useAuth();
-  return <Navigate to={user ? homePathFor(user.role) : '/login'} replace />;
-}
-
-export default function App() {
+export default function App({ clerkKey }: { clerkKey?: string } = {}) {
   return (
     <Routes>
-      <Route path="/" element={<RootRedirect />} />
-      <Route path="/login" element={<LoginPage />} />
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/login" element={clerkKey ? <ClerkAuthPage publishableKey={clerkKey} /> : <LoginPage />} />
 
       <Route element={<PublicOnly />}>
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/verify-email" element={<VerifyEmailPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/register" element={clerkKey ? <ClerkAuthPage publishableKey={clerkKey} register /> : <RegisterPage />} />
+        <Route path="/verify-email" element={clerkKey ? <Navigate to="/login" replace /> : <VerifyEmailPage />} />
+        <Route path="/forgot-password" element={clerkKey ? <Navigate to="/login" replace /> : <ForgotPasswordPage />} />
+        <Route path="/reset-password" element={clerkKey ? <Navigate to="/login" replace /> : <ResetPasswordPage />} />
       </Route>
 
       <Route path="/forbidden" element={<ForbiddenPage />} />
@@ -48,26 +44,7 @@ export default function App() {
       {/* Every signed-in page goes INSIDE its <Layout /> route, or it gets no header. */}
       <Route element={<RequireAuth roles={['STUDENT']} />}>
         <Route element={<Layout />}>
-          <Route
-            path="/student"
-            element={
-              <RoleHome
-                title="Student dashboard"
-                description="Practice coding and aptitude, take assessments, complete your profile and build your resume."
-              >
-                <div className="flex flex-wrap gap-6">
-                <Link to="/student/practice" className={linkClass}>Start coding practice</Link>
-                <Link to="/student/aptitude" className={linkClass}>Start aptitude practice</Link>
-                <Link to="/student/aptitude?section=test" className={linkClass}>Take assessments</Link>
-                <Link to="/student/resume" className={linkClass}>Build your resume</Link>
-                <Link to="/student/profile" className={linkClass}>
-                  Complete your profile
-                </Link>
-                </div>
-                <div className="mt-6"><ResumeDashboardCard /></div>
-              </RoleHome>
-            }
-          />
+          <Route path="/student" element={<StudentDashboard />} />
           <Route path="/student/resume" element={<ResumePage />} />
           <Route path="/student/profile" element={<CampusProfilePage />} />
           <Route path="/student/profile/preferences" element={<ProfilePage />} />
@@ -77,6 +54,7 @@ export default function App() {
           <Route path="/student/attempts/:attemptId/coding" element={<AttemptCoding />} />
           <Route path="/student/attempts/:attemptId/coding/:problemId" element={<PracticePage />} />
           <Route path="/student/practice/:problemId" element={<PracticePage />} />
+          <Route path={`${dsaPath}/:slug`} element={<DsaPracticePage />} />
         </Route>
       </Route>
 
@@ -88,8 +66,11 @@ export default function App() {
             element={
               <RoleHome
                 title="Interviewer dashboard"
-                description="Create and manage student assessments."
-              ><Link className={linkClass} to="/interviewer/assessments">Manage assessments</Link></RoleHome>
+                description="Create assessments for students and choose the questions they’ll answer."
+              >
+                <DashboardCard to="/interviewer/assessments" title="Assessments" icon="▤"
+                  description="Choose questions and assign an assessment." />
+              </RoleHome>
             }
           />
         </Route>
@@ -103,7 +84,14 @@ export default function App() {
               <RoleHome
                 title="Admin dashboard"
                 description="Manage placement preparation content."
-              ><Link className={linkClass + " mr-4"} to="/admin/assessments">Manage assessments</Link><Link className={linkClass} to="/admin/coding-problems">Coding problem bank</Link><Link className={linkClass + " ml-4"} to="/admin/coding-exams">Assign coding marks</Link></RoleHome>
+              >
+                <DashboardCard to="/admin/coding-problems" title="Coding problem bank" icon="</>"
+                  description="Manage coding problems and test cases." />
+                <DashboardCard to="/admin/assessments" title="Assessments" icon="▤"
+                  description="Build and assign assessments to students." />
+                <DashboardCard to="/admin/coding-exams" title="Assign coding marks" icon="∑"
+                  description="Allocate coding marks across exam problems." />
+              </RoleHome>
             }
           />
           <Route path="/admin/assessments" element={<StaffAssessmentsPage />} />

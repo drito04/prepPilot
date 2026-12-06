@@ -5,6 +5,7 @@ import com.prepPilot.core.model.User;
 import com.prepPilot.core.security.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import jakarta.persistence.EntityManager;
 import com.prepPilot.core.model.Topic;
@@ -27,6 +28,7 @@ class CodingBankIntegrationTest {
     @Autowired WebApplicationContext context;
     @Autowired JwtService tokens;
     @Autowired EntityManager entities;
+    @Autowired JdbcTemplate jdbc;
 
     private String token(Role role) {
         var user = new User();
@@ -59,6 +61,18 @@ class CodingBankIntegrationTest {
         var created = mvc.perform(post(bank).header("Authorization", admin).contentType("application/json").content(form))
                 .andExpect(status().isCreated()).andReturn();
         UUID id = UUID.fromString(created.getResponse().getContentAsString().replace("\"",""));
+        String topicList = list + "?topicId=" + topic;
+        mvc.perform(get(topicList).header("Authorization", student))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].solved").value(false));
+        entities.flush();
+        jdbc.update("""
+                INSERT INTO code_submissions (user_id, problem_id, language, source_code, verdict, tests_passed, tests_total)
+                VALUES (?, ?, 'PYTHON', 'pass', 'ACCEPTED', 2, 2)
+                """, tokens.parse(student.substring(7)).userId(), id);
+        mvc.perform(get(topicList).header("Authorization", student))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].solved").value(true));
+        mvc.perform(get(topicList).header("Authorization", token(Role.STUDENT)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].solved").value(false));
         mvc.perform(get(bank + "/" + id).header("Authorization", student)).andExpect(status().isForbidden());
         for (String path : new String[]{list, list + "?topicId=" + topic + "&difficulty=MEDIUM", list + "/" + id}) {
             String json = mvc.perform(get(path).header("Authorization", student)).andExpect(status().isOk())

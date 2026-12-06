@@ -38,6 +38,9 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       JWT_EXPIRY_SECONDS: ${JWT_EXPIRY_SECONDS:-7200}
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
+      CLERK_ISSUER: ${CLERK_ISSUER:-}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
+      CLERK_AUTHORIZED_PARTIES: ${CLERK_AUTHORIZED_PARTIES:-http://localhost:8088,http://localhost:5173}
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-} # new
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-} # new
       SEED_INTERVIEWER_EMAIL: ${SEED_INTERVIEWER_EMAIL:-} # new
@@ -72,6 +75,8 @@ services:
       PORT: 4000
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       REDIS_URL: redis://redis:6379
+      CLERK_ISSUER: ${CLERK_ISSUER:-}
+      CORE_SERVICE_ORIGIN: http://core-service:8080
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
     ports:
       - "127.0.0.1:4000:4000"
@@ -99,6 +104,8 @@ services:
   frontend:
     build:
       context: ./frontend
+      args:
+        VITE_CLERK_PUBLISHABLE_KEY: ${VITE_CLERK_PUBLISHABLE_KEY:-}
     ports:
       - "127.0.0.1:5173:5173"
     environment:

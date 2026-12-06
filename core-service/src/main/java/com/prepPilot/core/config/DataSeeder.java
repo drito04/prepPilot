@@ -2,6 +2,7 @@ package com.prepPilot.core.config;
 
 import com.prepPilot.core.model.Role;
 import com.prepPilot.core.repository.UserRepository;
+import com.prepPilot.core.security.ClerkIdentity;
 import com.prepPilot.core.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +18,7 @@ public class DataSeeder implements ApplicationRunner {
 
     private final UserService userService;
     private final UserRepository userRepository;
+    private final ClerkIdentity clerk;
 
     @Value("${app.seed.admin-email:}")
     private String adminEmail;
@@ -29,6 +31,7 @@ public class DataSeeder implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        if (clerk.enabled()) return;
         seed("ADMIN", "System Admin", adminEmail, adminPassword, Role.ADMIN);
         seed("INTERVIEWER", "Demo Interviewer", interviewerEmail, interviewerPassword, Role.INTERVIEWER);
     }

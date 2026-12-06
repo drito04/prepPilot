@@ -3,9 +3,28 @@ services:
   piston:
     image: ghcr.io/engineer-man/piston
     privileged: true
+    restart: unless-stopped
+    environment:
+      PISTON_RUN_TIMEOUT: 10000
+      PISTON_RUN_CPU_TIME: 15000
+      PISTON_COMPILE_TIMEOUT: 20000
+      PISTON_COMPILE_CPU_TIME: 30000
+      PISTON_OUTPUT_MAX_SIZE: 65536
     ports:
       - "127.0.0.1:2000:2000"
     volumes:
       - piston-data:/piston
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "require('http').get('http://127.0.0.1:2000/api/v2/runtimes', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 volumes:
   piston-data:

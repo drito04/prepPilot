@@ -1,4 +1,4 @@
-import { AuthError, verifyToken } from "./jwt.js";
+import { AuthError, authenticate } from "./jwt.js";
 
 function extractToken(socket) {
   const fromAuth = socket.handshake.auth?.token;
@@ -12,14 +12,14 @@ function extractToken(socket) {
   return null;
 }
 
-export function socketAuth(secret) {
-  return (socket, next) => {
+export function socketAuth(config) {
+  return async (socket, next) => {
     const token = extractToken(socket);
     if (!token) {
       return next(new Error("Authentication required"));
     }
     try {
-      socket.data.user = verifyToken(token, secret);
+      socket.data.user = await authenticate(token, config);
       return next();
     } catch (err) {
       return next(

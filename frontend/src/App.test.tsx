@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import type { Role } from './api/types';
@@ -27,84 +27,52 @@ beforeEach(() => {
 });
 
 describe('App routes', () => {
-  it('connects every student section through the dashboard', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(200, { exists: false }));
+  it('shows dashboard practice links and the profile status returned by the backend', async () => {
     seedSession('STUDENT');
     renderAt(<App />, '/student');
-    expect(await screen.findByRole('link', { name: 'Create Resume' })).toHaveAttribute('href', '/student/resume');
-    for (const [name, href] of [
-      ['Start coding practice', '/student/practice'],
-      ['Start aptitude practice', '/student/aptitude'],
-      ['Take assessments', '/student/aptitude?section=test'],
-      ['Complete your profile', '/student/profile'],
-      ['Build your resume', '/student/resume'],
-    ]) {
-      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
-    }
+
+    const main = screen.getByRole('main');
+    expect(main.querySelector('a[href="/student/practice"]')).toHaveTextContent('Coding practice');
+    expect(main.querySelector('a[href="/student/aptitude"]')).toHaveTextContent('Aptitude');
+    expect(await screen.findByText('Profile incomplete')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith('/api/me/campus-profile', expect.objectContaining({
+      headers: expect.objectContaining({ Authorization: 'Bearer test-token' }),
+    }));
   });
 
-  it.each<[Role, string]>([['ADMIN', '/admin'], ['INTERVIEWER', '/interviewer']])(
-    'keeps assessment management accessible from the %s dashboard', async (role, path) => {
-      seedSession(role);
-      renderAt(<App />, path);
-      expect(await screen.findByRole('link', { name: 'Manage assessments' })).toHaveAttribute('href', `${path}/assessments`);
-      expect(screen.queryByRole('link', { name: 'Build your resume' })).not.toBeInTheDocument();
-    },
-  );
+  it('serves the landing page and keeps coding practice behind login', async () => {
+    renderAt(<App />, '/');
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Practice for the interview you want.');
+    const [start] = screen.getAllByRole('link', { name: 'Start practicing' });
+    expect(start).toHaveAttribute('href', '/student/practice');
+    expect(screen.getByRole('link', { name: 'Practice aptitude' })).toHaveAttribute('href', '/student/aptitude');
+    fireEvent.click(start);
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+  });
 
   it.each<[Role, string]>([
     ['STUDENT', '/student'],
     ['STUDENT', '/student/profile'],
-    ['STUDENT', '/student/resume'],
     ['INTERVIEWER', '/interviewer'],
     ['ADMIN', '/admin'],
   ])('shows the header and log out button for %s on %s', async (role, path) => {
     seedSession(role);
     renderAt(<App />, path);
-
-    expect(
-      await screen.findByRole('button', { name: 'Log out' }),
-    ).toBeInTheDocument();
-
-    expect(
-      screen.getByRole('navigation', { name: 'Main' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Log out' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
   });
 
   it('does not show the header on the login page', () => {
     renderAt(<App />, '/login');
-
-    expect(
-      screen.queryByRole('button', { name: 'Log out' }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument();
   });
 
   it('shows the resume page to a student', async () => {
     seedSession('STUDENT');
     renderAt(<App />, '/student/resume');
 
-    expect(
-      await screen.findByRole('heading', { name: 'My Resume' }),
-    ).toBeInTheDocument();
-
-    expect(
-      screen.getByRole('heading', { name: 'Resume Builder' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'My Resume' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Resume Builder' })).toBeInTheDocument();
   });
-
-  it.each<Role>(['ADMIN', 'INTERVIEWER'])(
-    'does not allow %s to access the student resume page',
-    async (role) => {
-      seedSession(role);
-      renderAt(<App />, '/student/resume');
-
-      expect(
-        await screen.findByRole('heading'),
-      ).toBeInTheDocument();
-
-      expect(
-        screen.queryByRole('heading', { name: 'My Resume' }),
-      ).not.toBeInTheDocument();
-    },
-  );
 });

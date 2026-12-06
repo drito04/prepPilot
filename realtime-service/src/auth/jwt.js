@@ -38,3 +38,27 @@ export function verifyToken(token, secret) {
   }
   return { userId: payload.sub, role: payload.role, exp: payload.exp };
 }
+
+export async function authenticate(token, config) {
+  if (!config.clerkCoreOrigin) return verifyToken(token, config.jwtSecret);
+
+  let response;
+  try {
+    response = await fetch(new URL("/api/auth/session", config.clerkCoreOrigin), {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(8000),
+      redirect: "error",
+    });
+  } catch {
+    throw new AuthError("Authentication service unavailable");
+  }
+  if (!response.ok) {
+    throw new AuthError(response.status >= 500 ? "Authentication service unavailable" : "Invalid token");
+  }
+  const session = await response.json().catch(() => null);
+  if (!session || typeof session.userId !== "string" || !UUID.test(session.userId)
+      || !ROLES.has(session.role) || !Number.isInteger(session.exp) || session.exp * 1000 <= Date.now()) {
+    throw new AuthError("Invalid token");
+  }
+  return { userId: session.userId, role: session.role, exp: session.exp };
+}

@@ -63,7 +63,7 @@ export function AptitudePracticePage() {
 
   return (
     <section className="space-y-5">
-      <PageTitle title="Practice" description="Select questions and set a timer to build your own quiz." />
+      <PageTitle title="Aptitude practice" description="Select questions and set a timer to build your own quiz." />
       {error && <Alert variant="error">{error}</Alert>}
       <form onSubmit={(event) => void start(event)} className="space-y-4">
         <fieldset disabled={starting} className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2">

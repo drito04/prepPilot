@@ -1,14 +1,14 @@
-import { AuthError, verifyToken } from "./jwt.js";
+import { AuthError, authenticate } from "./jwt.js";
 import { sendError } from "../errors.js";
 
-export function requireAuth(secret) {
-  return (req, res, next) => {
+export function requireAuth(config) {
+  return async (req, res, next) => {
     const header = req.get("authorization") ?? "";
     if (!header.startsWith("Bearer ")) {
       return sendError(req, res, 401, "Authentication required");
     }
     try {
-      req.user = verifyToken(header.slice(7).trim(), secret);
+      req.user = await authenticate(header.slice(7).trim(), config);
       return next();
     } catch (err) {
       if (err instanceof AuthError) {

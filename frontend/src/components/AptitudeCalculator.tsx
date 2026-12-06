@@ -66,7 +66,7 @@ export function AptitudeCalculator() {
       </summary>
       <section aria-label="Calculator keypad"
         className="absolute left-0 top-full z-20 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-slate-50 p-3 shadow-xl sm:right-0 sm:left-auto">
-        <div className="calculator-display mb-3 rounded-xl bg-slate-900 px-3 py-2 text-right text-white">
+        <div className="prep-terminal mb-3 rounded-xl px-3 py-2 text-right">
           <div className="h-5 font-mono text-xs text-slate-400">
             {state.operator && `${format(state.stored)} ${state.operator}`}
           </div>

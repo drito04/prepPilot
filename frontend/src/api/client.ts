@@ -14,6 +14,11 @@ export class ApiError extends Error {
 }
 
 let unauthorizedHandler: (() => void) | null = null;
+let authTokenProvider: (() => Promise<string | null>) | null = null;
+
+export function setAuthTokenProvider(provider: (() => Promise<string | null>) | null) {
+  authTokenProvider = provider;
+}
 
 /** The auth provider registers itself here so a rejected token signs the user out. */
 export function setUnauthorizedHandler(handler: (() => void) | null): void {
@@ -59,13 +64,11 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   if (body !== undefined && !multipart) {
     headers['Content-Type'] = 'application/json';
   }
-  const token = auth ? loadSession()?.token : undefined;
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-
+  let token: string | null | undefined;
   let response: Response;
   try {
+    if (auth) token = authTokenProvider ? await authTokenProvider() : loadSession()?.token;
+    if (token) headers.Authorization = `Bearer ${token}`;
     response = await fetch(path, {
       method,
       headers,

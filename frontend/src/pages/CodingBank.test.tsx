@@ -31,13 +31,18 @@ it('saves cases with the admin-selected visibility and preserves multiline input
 it('links each student problem to its own editor and filters by difficulty', async () => {
   seedSession('STUDENT');
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, [
-    { id: 'p1', title: 'Sum', topic: 'Arithmetic', difficulty: 'EASY', active: true },
-    { id: 'p2', title: 'Merge arrays', topic: 'Arrays', difficulty: 'MEDIUM', active: true },
+    { id: 'p1', title: 'Sum', topic: 'Arithmetic', difficulty: 'EASY', active: true, solved: true },
+    { id: 'p2', title: 'Merge arrays', topic: 'Arrays', difficulty: 'MEDIUM', active: true, solved: false },
   ])));
   renderAt(<CodingBank />);
-  expect(await screen.findByText('Sum')).toHaveAttribute('href', '/student/practice/p1');
+  expect(await screen.findByText('Sum')).toHaveAttribute('href', '/practice/dsa/sum');
+  expect(screen.getByRole('progressbar', { name: 'Problems solved' })).toHaveAttribute('value', '1');
   await userEvent.selectOptions(screen.getByLabelText('Difficulty'), 'MEDIUM');
   expect(screen.queryByText('Sum')).toBeNull();
-  expect(screen.getByText('Merge arrays')).toHaveAttribute('href', '/student/practice/p2');
+  expect(screen.getByText('Merge arrays')).toHaveAttribute('href', '/practice/dsa/merge-arrays');
+  await userEvent.type(screen.getByRole('searchbox', { name: 'Search problems' }), 'sum');
+  expect(screen.queryByText('Merge arrays')).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+  expect(screen.getByText('Sum')).toBeInTheDocument();
 });
 

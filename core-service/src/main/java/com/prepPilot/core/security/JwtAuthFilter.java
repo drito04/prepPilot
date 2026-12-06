@@ -1,5 +1,6 @@
 package com.prepPilot.core.security;
 
+import com.prepPilot.core.exception.ApiException;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -18,11 +19,18 @@ import java.util.List;
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     public static final String ERROR_ATTR = "auth.error";
+    public static final String CLERK_SESSION_ATTR = "auth.clerk.session";
 
     private final JwtService jwtService;
+    private final ClerkIdentity clerk;
+    private final ClerkAccounts accounts;
+    private final SecurityErrorHandler errors;
 
-    public JwtAuthFilter(JwtService jwtService) {
+    public JwtAuthFilter(JwtService jwtService, ClerkIdentity clerk, ClerkAccounts accounts, SecurityErrorHandler errors) {
         this.jwtService = jwtService;
+        this.clerk = clerk;
+        this.accounts = accounts;
+        this.errors = errors;
     }
 
     @Override
@@ -35,7 +43,16 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7).trim();
             try {
-                AuthPrincipal principal = jwtService.parse(token);
+                AuthPrincipal principal;
+                if (clerk.enabled()) {
+                    var session = clerk.verify(token);
+                    boolean refreshProfile = "GET".equals(request.getMethod())
+                            && "/api/me".equals(request.getRequestURI().substring(request.getContextPath().length()));
+                    principal = accounts.resolve(session.userId(), refreshProfile);
+                    request.setAttribute(CLERK_SESSION_ATTR, session);
+                } else {
+                    principal = jwtService.parse(token);
+                }
                 var authentication = new UsernamePasswordAuthenticationToken(
                         principal, null,
                         List.of(new SimpleGrantedAuthority("ROLE_" + principal.role().name())));
@@ -44,6 +61,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 request.setAttribute(ERROR_ATTR, "Token expired");
             } catch (JwtException | IllegalArgumentException e) {
                 request.setAttribute(ERROR_ATTR, "Invalid token");
+            } catch (ApiException e) {
+                errors.write(request, response, e.getStatus(), e.getMessage());
+                return;
             }
         }
 

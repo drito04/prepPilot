@@ -6,9 +6,8 @@ interface PageTitleProps {
 export function PageTitle({ title, description }: PageTitleProps) {
   return (
     <div className="space-y-2">
-      <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
-      <div className="h-1 w-12 rounded-full bg-accent-500" />
-      {description && <p className="text-slate-600">{description}</p>}
+      <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">{title}</h1>
+      {description && <p className="max-w-prose whitespace-pre-wrap text-slate-600">{description}</p>}
     </div>
   );
 }

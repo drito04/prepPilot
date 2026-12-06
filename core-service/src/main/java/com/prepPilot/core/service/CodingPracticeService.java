@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
 import java.util.stream.Collectors;
@@ -113,6 +114,13 @@ public class CodingPracticeService {
                 SELECT id, verdict, tests_passed, tests_total, created_at, language, runtime_ms, compile_output FROM code_submissions
                 WHERE user_id = ? AND problem_id = ? AND attempt_id IS NULL ORDER BY created_at DESC, id DESC LIMIT 100
                 """, CodingPracticeService::submission, user, problem);
+    }
+
+    public Set<UUID> solvedProblemIds(UUID user) {
+        return Set.copyOf(jdbc.queryForList("""
+                SELECT DISTINCT problem_id FROM code_submissions
+                WHERE user_id = ? AND attempt_id IS NULL AND verdict = 'ACCEPTED'
+                """, UUID.class, user));
     }
 
     private static Submission submission(java.sql.ResultSet rs, int row) throws java.sql.SQLException {

@@ -7,8 +7,8 @@ export function AptitudePage() {
   const test = params.get('section') === 'test';
 
   return (
-    <div className="grid items-start gap-6 md:grid-cols-[160px_minmax(0,1fr)]">
-      <nav aria-label="Aptitude sections" className="flex gap-1 rounded-xl border border-slate-200 bg-white p-2 md:flex-col">
+    <div className="space-y-5">
+      <nav aria-label="Aptitude sections" className="flex w-fit max-w-full gap-1 rounded-xl border border-slate-200 bg-white p-1">
         <Link to="/student/aptitude" aria-current={!test ? 'page' : undefined}
           className={`rounded-lg px-4 py-2 text-sm font-semibold ${!test ? 'bg-brand-50 text-brand-700' : 'hover:bg-slate-100'}`}>
           Practice
@@ -18,7 +18,9 @@ export function AptitudePage() {
           Test
         </Link>
       </nav>
-      {test ? <AptitudeExamsPage /> : <AptitudePracticePage />}
+      <div key={test ? 'test' : 'practice'} className="prep-enter">
+        {test ? <AptitudeExamsPage /> : <AptitudePracticePage />}
+      </div>
     </div>
   );
 }

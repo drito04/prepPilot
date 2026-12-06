@@ -8,7 +8,7 @@ export function createSocketServer(httpServer, config) {
     cors: { origin: config.frontendOrigin },
   });
 
-  io.use(socketAuth(config.jwtSecret));
+  io.use(socketAuth(config));
 
   io.on("connection", (socket) => {
     const { userId, role, exp } = socket.data.user;

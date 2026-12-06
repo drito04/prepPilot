@@ -1,8 +1,10 @@
-import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { navFor } from '../auth/roles';
 import { useAuth } from '../auth/useAuth';
+import { motionAllowed, useMediaQuery } from '../hooks/useMediaQuery';
 import { Logo } from './Logo';
+import { isDsaQuestionPath } from '../lib/codingPaths';
 
 const themeKey = 'preppilot-theme';
 const navIcons: Record<string, string> = {
@@ -14,13 +16,35 @@ const navIcons: Record<string, string> = {
 };
 
 export function Layout() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, accountMenu } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const focusedQuestion = isDsaQuestionPath(pathname);
+  const codingWorkspace = pathname === '/student/practice' || pathname.startsWith('/student/practice/')
+    || /^\/student\/attempts\/[^/]+\/coding(?:\/|$)/.test(pathname);
+  const main = useRef<HTMLElement>(null);
+  const canAnimate = useMediaQuery(motionAllowed);
   const links = user ? navFor(user.role) : [];
   const [dark, setDark] = useState(() => {
     const saved = window.localStorage.getItem(themeKey);
-    return saved ? saved === 'dark' : window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+    return saved !== 'light';
   });
+
+  useLayoutEffect(() => {
+    const element = main.current;
+    if (!canAnimate || typeof element?.animate !== 'function' || element.contains(document.activeElement)) return;
+    const inAttempt = pathname.includes('/attempts/');
+    const animation = element.animate(
+      [{ opacity: inAttempt ? 0.94 : 0.86, translate: inAttempt ? 'none' : '0 6px' }, { opacity: 1, translate: 'none' }],
+      { duration: inAttempt ? 130 : 235, easing: 'cubic-bezier(.2,.75,.25,1)' },
+    );
+    const restore = () => animation.cancel();
+    element.addEventListener('focusin', restore, { once: true });
+    return () => {
+      element.removeEventListener('focusin', restore);
+      animation.cancel();
+    };
+  }, [canAnimate, pathname]);
 
   function toggleTheme() {
     const next = !dark;
@@ -35,11 +59,19 @@ export function Layout() {
 
   const themeLabel = dark ? 'Switch to light mode' : 'Switch to dark mode';
 
+  if (focusedQuestion) return (
+    <main ref={main} className="app-workspace app-dark min-h-svh bg-[#101113] p-0 text-slate-900">
+      <Outlet />
+    </main>
+  );
+
   return (
-    <div className={`grid min-h-screen grid-cols-[3.5rem_minmax(0,1fr)] bg-slate-50 text-slate-900 md:grid-cols-[13rem_minmax(0,1fr)] ${dark ? 'app-dark' : ''}`}>
-      <aside className="sticky top-0 flex h-dvh flex-col gap-6 overflow-y-auto border-r border-slate-200 bg-white px-2 py-4 md:px-4">
-        <div className="hidden md:block"><Logo className="text-xl" /></div>
-        <span aria-hidden="true" className="grid size-10 place-items-center rounded-xl bg-brand-600 font-bold text-white md:hidden">P</span>
+    <div className={`app-workspace grid min-h-screen grid-cols-[3.5rem_minmax(0,1fr)] bg-slate-50 text-slate-900 md:grid-cols-[13rem_minmax(0,1fr)] ${dark ? 'app-dark' : ''}`}>
+      <aside className="prep-sidebar sticky top-0 flex h-dvh flex-col gap-6 overflow-y-auto border-r border-slate-200 bg-white px-2 py-4 md:px-4">
+        <Link to="/" aria-label="PrepPilot home" className="workspace-brand rounded-md">
+          <span className="hidden md:block"><Logo className="text-xl" /></span>
+          <span aria-hidden="true" className="grid size-10 place-items-center rounded-xl bg-brand-600 font-bold text-white md:hidden">P</span>
+        </Link>
         <div>
           <p className="mb-2 hidden px-2 text-xs font-semibold tracking-wide text-slate-500 uppercase md:block">
             {user?.role.toLowerCase()} workspace
@@ -60,7 +92,7 @@ export function Layout() {
         </div>
       </aside>
 
-      <div className="min-w-0">
+      <div className="workspace-main min-w-0">
         <header className="border-b border-slate-200 bg-white">
           <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:px-6">
             <span className="min-w-0 truncate text-sm font-medium">{user?.fullName}</span>
@@ -70,14 +102,14 @@ export function Layout() {
                 <span aria-hidden="true" className={`absolute text-lg transition-transform motion-reduce:transition-none ${dark ? 'translate-y-0' : '-translate-y-8'}`}>☀</span>
                 <span aria-hidden="true" className={`absolute text-xl transition-transform motion-reduce:transition-none ${dark ? 'translate-y-8' : 'translate-y-0'}`}>☾</span>
               </button>
-              <button type="button" onClick={handleSignOut}
+              {accountMenu ?? <button type="button" onClick={handleSignOut}
                 className="rounded-md border border-slate-300 px-2.5 py-1.5 text-sm hover:bg-slate-100">
                 Log out
-              </button>
+              </button>}
             </div>
           </div>
         </header>
-        <main className="mx-auto max-w-6xl px-3 py-6 sm:px-6 sm:py-8">
+        <main ref={main} className={`mx-auto px-3 sm:px-6 ${codingWorkspace ? 'max-w-[100rem] py-4 sm:py-5' : 'max-w-6xl py-6 sm:py-8'}`}>
           <Outlet />
         </main>
       </div>
