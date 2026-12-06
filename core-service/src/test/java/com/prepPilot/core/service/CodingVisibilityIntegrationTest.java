@@ -136,3 +136,4 @@ class CodingVisibilityIntegrationTest {
                 .contentType("application/json").content("{\"maxMarks\":12}")).andExpect(status().isNotFound());
     }
 }
+

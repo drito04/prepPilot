@@ -10,3 +10,4 @@ public record AptitudeQuestionAction(@NotNull Action action, UUID optionId, @Siz
         VISIT, SAVE, CLEAR, MARK_FOR_REVIEW, UNMARK_FOR_REVIEW
     }
 }
+

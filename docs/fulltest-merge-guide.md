@@ -33,3 +33,4 @@ Confirm Flyway reaches V15. The app is available at `http://localhost:8088/login
 3. Confirm the selected student can see the assigned test and an unassigned student cannot. Confirm the question pickers omit prompts.
 4. Start the test. Confirm coding is locked until aptitude is finished or expires. Start coding and refresh to verify the deadline stays fixed.
 5. Run and submit a coding solution, then finish the assessment. Verify that the result includes both sections and that the built-in test cannot be attempted again.
+

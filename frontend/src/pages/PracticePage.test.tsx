@@ -89,3 +89,4 @@ it('submits through the current exam attempt and displays the awarded marks', as
   expect(await screen.findByText(/Submission.*8\/12 marks/)).toBeInTheDocument();
   expect(fetchMock.mock.calls[3][0]).toBe('/api/attempts/a1/coding/p1/submit');
 });
+

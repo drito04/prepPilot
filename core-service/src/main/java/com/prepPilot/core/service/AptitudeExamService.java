@@ -359,3 +359,4 @@ public class AptitudeExamService {
         return new ApiException(HttpStatus.CONFLICT, "Aptitude exam is not ready to start");
     }
 }
+

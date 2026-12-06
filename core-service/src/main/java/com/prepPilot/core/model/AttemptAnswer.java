@@ -31,3 +31,4 @@ public class AttemptAnswer {
     @Column(name = "marked_for_review", nullable = false)
     private boolean markedForReview;
 }
+

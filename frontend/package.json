@@ -13,6 +13,7 @@
     "prebuild": "node scripts/prepare-editor.mjs"
   },
   "dependencies": {
+    "@react-pdf/renderer": "^4.9.2",
     "@tailwindcss/vite": "^4.3.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

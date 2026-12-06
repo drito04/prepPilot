@@ -83,6 +83,7 @@ export function CampusProfilePage() {
             <FormField label="Resume" name="resume" type="file" accept="application/pdf" required={!profile.hasResume}
               hint={profile.hasResume ? 'Resume saved. Choose a file to replace it.' : 'PDF, up to 3 MB.'} />
           </fieldset>
+          <p className="text-sm text-slate-600">Need a resume? <Link className="text-brand-700 underline" to="/student/resume">Build and download your resume</Link>, then upload the PDF here to complete your profile.</p>
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" disabled={saving} className="w-auto!">{saving ? 'Saving…' : 'Save profile'}</Button>
             {profile.hasResume && <Button variant="secondary" className="w-auto!" onClick={() => void downloadResume().catch((failure: Error) => setError(failure.message))}>Download resume</Button>}

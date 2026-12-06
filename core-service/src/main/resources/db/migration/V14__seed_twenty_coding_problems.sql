@@ -124,3 +124,4 @@ INSERT INTO test_cases (problem_id,sort_order,input_data,expected_output,is_hidd
 5 5 5 5', '1', true),
     ('b1400000-0000-4000-8000-000000000020', 3, '5
 1 3 2 5 4', '3', true);
+

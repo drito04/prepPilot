@@ -8,3 +8,4 @@ public record AptitudeExamSummary(UUID id, String title, int durationSeconds, lo
                                   AttemptSummary attempt, boolean assigned, int codingDurationSeconds) {
     public record AttemptSummary(UUID id, ExamAttemptStatus status, java.math.BigDecimal score) {}
 }
+

@@ -6,6 +6,8 @@ import { useAuth } from './auth/useAuth';
 import { Layout } from './components/Layout';
 import { linkClass } from './components/linkStyles';
 import { RoleHome } from './components/RoleHome';
+import { ResumeDashboardCard } from './components/resume/ResumeDashboardCard';
+import { ResumePage } from './pages/ResumePage';
 import { ForbiddenPage } from './pages/ForbiddenPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
@@ -51,17 +53,22 @@ export default function App() {
             element={
               <RoleHome
                 title="Student dashboard"
-                description="Choose a practice problem or update your student profile."
+                description="Practice coding and aptitude, take assessments, complete your profile and build your resume."
               >
                 <div className="flex flex-wrap gap-6">
                 <Link to="/student/practice" className={linkClass}>Start coding practice</Link>
+                <Link to="/student/aptitude" className={linkClass}>Start aptitude practice</Link>
+                <Link to="/student/aptitude?section=test" className={linkClass}>Take assessments</Link>
+                <Link to="/student/resume" className={linkClass}>Build your resume</Link>
                 <Link to="/student/profile" className={linkClass}>
                   Complete your profile
                 </Link>
                 </div>
+                <div className="mt-6"><ResumeDashboardCard /></div>
               </RoleHome>
             }
           />
+          <Route path="/student/resume" element={<ResumePage />} />
           <Route path="/student/profile" element={<CampusProfilePage />} />
           <Route path="/student/profile/preferences" element={<ProfilePage />} />
           <Route path="/student/practice" element={<CodingBank />} />
@@ -81,8 +88,8 @@ export default function App() {
             element={
               <RoleHome
                 title="Interviewer dashboard"
-                description="Your scheduled interviews and candidate feedback will appear here."
-              />
+                description="Create and manage student assessments."
+              ><Link className={linkClass} to="/interviewer/assessments">Manage assessments</Link></RoleHome>
             }
           />
         </Route>
@@ -96,7 +103,7 @@ export default function App() {
               <RoleHome
                 title="Admin dashboard"
                 description="Manage placement preparation content."
-              ><Link className={linkClass} to="/admin/coding-problems">Coding problem bank</Link><Link className={linkClass + " ml-4"} to="/admin/coding-exams">Assign coding marks</Link></RoleHome>
+              ><Link className={linkClass + " mr-4"} to="/admin/assessments">Manage assessments</Link><Link className={linkClass} to="/admin/coding-problems">Coding problem bank</Link><Link className={linkClass + " ml-4"} to="/admin/coding-exams">Assign coding marks</Link></RoleHome>
             }
           />
           <Route path="/admin/assessments" element={<StaffAssessmentsPage />} />

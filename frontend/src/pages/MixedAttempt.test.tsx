@@ -46,3 +46,4 @@ it('shows the combined score after final submission', async () => {
   openAttempt('SUBMITTED', 'FINISHED');
   expect(await screen.findByText('9 / 13')).toBeInTheDocument();
 });
+

@@ -99,3 +99,4 @@ class CodingExamMarksTest {
         verify(judge,times(2)).gradeAssessment(problem,answer.sourceCode(),answer.language(),true);
     }
 }
+

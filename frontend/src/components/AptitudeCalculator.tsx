@@ -96,3 +96,4 @@ export function AptitudeCalculator() {
     </details>
   );
 }
+

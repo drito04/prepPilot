@@ -20,3 +20,4 @@ public record AptitudeAttemptResponse(UUID attemptId, UUID examId, ExamAttemptSt
         TEST, PRACTICE
     }
 }
+

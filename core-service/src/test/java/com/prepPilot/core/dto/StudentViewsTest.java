@@ -134,3 +134,4 @@ class StudentViewsTest {
         assertThat(view.hiddenTestCaseCount()).isEqualTo(2);
     }
 }
+

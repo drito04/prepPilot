@@ -5,3 +5,4 @@ import java.util.UUID;
 
 public record AptitudePracticeQuestion(UUID id, String topic, String difficulty,
                                        List<String> companies) {}
+

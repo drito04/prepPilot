@@ -8,3 +8,4 @@ ALTER TABLE exam_attempts
         coding_expires_at IS NULL OR
         (aptitude_finished_at IS NOT NULL AND coding_expires_at > aptitude_finished_at)
     );
+

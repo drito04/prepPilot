@@ -8,3 +8,4 @@ public record AptitudeQuestionProgress(int number, UUID questionId, Status statu
         UNSEEN, UNANSWERED, ANSWERED, MARKED_FOR_REVIEW
     }
 }
+

@@ -38,3 +38,4 @@ export async function downloadResume(studentId?: string) {
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+

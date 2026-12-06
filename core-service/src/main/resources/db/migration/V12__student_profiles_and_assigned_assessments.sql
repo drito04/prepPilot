@@ -21,3 +21,4 @@ SELECT user_id FROM student_profiles
 WHERE nullif(btrim(branch), '') IS NOT NULL AND cgpa IS NOT NULL
   AND roll_number IS NOT NULL AND tenth_marks IS NOT NULL AND twelfth_marks IS NOT NULL
   AND resume_pdf IS NOT NULL AND photo IS NOT NULL;
+

@@ -140,3 +140,4 @@ function Practice({draftKey, problemId, attemptId}: {attemptId?: string;draftKey
     </section>
   </section>;
 }
+

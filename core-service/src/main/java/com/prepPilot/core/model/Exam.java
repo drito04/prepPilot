@@ -34,3 +34,4 @@ public class Exam {
     @Column(name = "assigned_only", nullable = false)
     private boolean assignedOnly;
 }
+

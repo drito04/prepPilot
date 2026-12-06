@@ -8,3 +8,4 @@ ALTER TABLE attempt_answers
     ADD CONSTRAINT ck_one_answer_format CHECK (selected_option_id IS NULL OR answer_text IS NULL);
 
 ALTER TABLE coding_problems ADD COLUMN company VARCHAR(100);
+

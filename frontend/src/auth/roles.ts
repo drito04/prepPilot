@@ -26,12 +26,15 @@ export function navFor(role: Role): NavItem[] {
         { to: '/student/practice', label: 'Coding practice' },
         { to: '/student/profile', label: 'Profile' },
         { to: '/student/aptitude', label: 'Aptitude' },
+        { to: '/student/resume', label: 'Resume' },
       ];
     case 'INTERVIEWER':
       return [{ to: '/interviewer', label: 'Dashboard', end: true },
         { to: '/interviewer/assessments', label: 'Assessments' }];
     case 'ADMIN':
       return [{ to: '/admin', label: 'Dashboard', end: true },
-        { to: '/admin/assessments', label: 'Assessments' }];
+        { to: '/admin/assessments', label: 'Assessments' },
+        { to: '/admin/coding-problems', label: 'Coding problems' },
+        { to: '/admin/coding-exams', label: 'Coding marks' }];
   }
 }

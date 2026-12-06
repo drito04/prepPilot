@@ -84,3 +84,4 @@ public class AptitudeExamController {
         return aptitudeExams.submit(attemptId, principal.userId());
     }
 }
+

@@ -44,3 +44,4 @@ public class ExamAttempt {
 
     private java.math.BigDecimal score;
 }
+

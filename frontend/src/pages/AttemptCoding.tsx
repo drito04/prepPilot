@@ -97,3 +97,4 @@ function CodingSection({ attemptId }: { attemptId: string }) {
     </section>
   );
 }
+

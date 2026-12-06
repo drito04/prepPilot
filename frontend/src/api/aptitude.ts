@@ -72,3 +72,4 @@ export const finishCoding = (id: string) =>
   request<AptitudeAttempt>(`${base}/attempts/${id}/finish-coding`, { method: 'POST' });
 export const updateQuestion = (id: string, questionId: string, body: QuestionAction) =>
   request<AptitudeAttempt>(`${base}/attempts/${id}/questions/${questionId}`, { method: 'PUT', body });
+
