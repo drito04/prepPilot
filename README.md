@@ -1,8 +1,12 @@
-# Placement Preparation Tracker
+# PrepPilot — Placement Preparation Tracker
 
-A web platform where students prepare for campus placements in one place: timed aptitude exams, coding problems with automatic judging, live mock interviews and group discussions over video, and an ML-generated **Placement Readiness Score** that shows where they stand and what to improve.
+PrepPilot is a placement-preparation platform for aptitude practice, timed assessments, coding practice and coding examinations. The repository is under active development on `develop`.
 
-Final year team project, <college name>, batch of 2026.
+**Documentation date:** 2026-12-06
+**Checked-in Git HEAD:** `82a89f7` (`develop`)
+**Working tree:** intentionally dirty with Clerk, landing/dashboard, assessment, coding-bank and resizable-workspace changes
+
+For the complete repository handover, use [AGENTS.md](AGENTS.md), [Architecture](docs/ARCHITECTURE.md), [Database](docs/DATABASE.md), [API documentation](docs/API_DOCUMENTATION.md), [Project status](docs/PROJECT_STATUS.md), [Roadmap](docs/DEVELOPMENT_ROADMAP.md), and [AI handover](docs/AI_AGENT_HANDOVER.md).
 
 ## Team
 
@@ -17,15 +21,12 @@ Final year team project, <college name>, batch of 2026.
 ## Architecture
 
 ```
-                  React frontend
-                        |
-                Nginx (API gateway)
-        ________________|________________________
-       |                |                        |
- Spring Boot        Node.js                 FastAPI (ML)
- Core Service       Realtime Service        /predict
-       |                |
-  PostgreSQL          Redis          Judge0 (code runner)
+Browser -> Nginx gateway
+           |-- /           -> React frontend
+           |-- /api/       -> Spring Boot -> PostgreSQL, Piston
+           |-- /socket.io/ -> Node.js     -> Redis
+
+FastAPI exposes a separate local health endpoint.
 ```
 
 ## Repository structure
@@ -33,38 +34,56 @@ Final year team project, <college name>, batch of 2026.
 | Folder              | Description                                          |
 | ------------------- | ---------------------------------------------------- |
 | `frontend/`         | React web app                                        |
-| `core-service/`     | Spring Boot: auth, exams, coding, sessions, scores   |
-| `realtime-service/` | Node.js: WebRTC signalling, chat, live notifications |
-| `ml-service/`       | FastAPI: readiness score model and explainability    |
-| `nginx/`            | Gateway configuration                                |
-| `docs/`             | Contracts, API docs, diagrams, wireframes            |
+| `core-service/`     | Spring Boot auth, profiles, assessments, and coding  |
+| `realtime-service/` | Node.js Socket.IO authentication and diagnostics     |
+| `ml-service/`       | FastAPI health endpoint                              |
+| `infra/nginx/`      | Gateway configuration                                |
+| `infra/piston/`     | Code runner and language setup                       |
+| `docs/`             | API contracts and feature guides                     |
 
 ## Tech stack
 
 - **Frontend:** React, React Router, Tailwind CSS
 - **Core:** Java, Spring Boot, Spring Security (JWT), PostgreSQL, Flyway
-- **Realtime:** Node.js, Express, Socket.IO, WebRTC, Redis
-- **ML:** Python, FastAPI, scikit-learn
-- **Code execution:** Judge0
+- **Realtime:** Node.js, Express, Socket.IO, Redis
+- **ML service:** Python, FastAPI
+- **Code execution:** Piston
 - **DevOps:** Docker, Docker Compose, GitHub Actions
 
 ## Getting started
 
-## Run everything
+Install Docker Desktop and start its Linux engine. From the repository root:
 
-1. Install Docker Desktop
-2. `cp .env.example .env`
-3. `docker compose up --build`
-4. Open http://localhost
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# Edit .env before first startup:
+# DB_NAME, DB_USER, DB_PASSWORD, JWT_SECRET
+# Optional: Clerk, seed users, SMTP, gateway port
 
-| URL                          | What                |
-| ---------------------------- | ------------------- |
-| http://localhost             | App (through Nginx) |
-| http://localhost/api/health  | Core service        |
-| http://localhost:4000/health | Realtime service    |
-| http://localhost:8000/health | ML service          |
+docker compose up -d --build --wait
+docker compose ps
+```
 
-Stop: `docker compose down`. Stop and wipe the database: `docker compose down -v`.
+`.env.example` contains safe placeholders only. Never commit a real `.env`. Existing PostgreSQL volumes retain old credentials; if credentials change, update the database role and `.env` together before recreating the core service.
+
+```powershell
+Open [PrepPilot](http://localhost:8088/login). Start Piston separately and install its runtimes for coding execution:
+
+```powershell
+docker compose -f infra/piston/compose.yaml up -d piston
+.\infra\piston\check-languages.ps1
+```
+
+| URL | Purpose |
+| --- | --- |
+| [Gateway health](http://localhost:8088/gateway-health) | Nginx liveness |
+| [Core health](http://localhost:8080/actuator/health) | Spring Boot health |
+| [Core Swagger UI](http://localhost:8080/swagger-ui.html) | Local interactive REST reference |
+| [Realtime health](http://localhost:4000/health) | Node.js and Redis health |
+| [ML health](http://localhost:8000/health) | FastAPI health |
+| [Mailpit](http://localhost:8025) | Local verification and password-reset emails |
+
+Use `docker compose down` to stop the application and keep its data. PostgreSQL initializes its users and databases on an empty volume. If you change existing credentials, update the database role and `.env` together before recreating the core service.
 
 ## Branching and workflow
 
@@ -74,11 +93,25 @@ Stop: `docker compose down`. Stop and wipe the database: `docker compose down -v
 - Every pull request needs one reviewer's approval.
 - Commit messages are short and descriptive.
 
-## Documentation
+## Verification
 
-- API contracts and JWT rules: [`docs/contracts.md`](docs/contracts.md)
-- Product requirements: <link to PRD>
+The current suite results are:
 
-## Status
+| Area | Command | Result |
+| --- | --- | --- |
+| Frontend | `cd frontend && npm test` | 21 files, 86 tests passed |
+| Realtime | `cd realtime-service && npm ci && npm test` | 3 files, 32 tests passed |
+| Core | Maven test suite in Maven 21 container against PostgreSQL test DB | 50 tests passed |
+| Frontend build | `cd frontend && npm run build` | Passed |
+| Docker stack | `docker compose up -d --build --wait` | All main services healthy |
 
-Phase 0: planning and setup.
+Health endpoints also returned 200 for gateway, core, realtime and ML during local verification. Piston must be treated separately because it is not part of the main Compose stack.
+
+## Key documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database](docs/DATABASE.md)
+- [Complete API reference](docs/API_DOCUMENTATION.md)
+- [Project status](docs/PROJECT_STATUS.md)
+- [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
+- [AI-agent handover](docs/AI_AGENT_HANDOVER.md)

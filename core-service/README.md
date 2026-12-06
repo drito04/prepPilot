@@ -1,7 +1,6 @@
 # prepPilot Core Service
 
-Spring Boot service that owns users, authentication (email + one-time code), roles,
-student profiles and admin user management. It is the only service that issues JWTs.
+Spring Boot service for authentication, user roles, student profiles, staff assessment assignments, aptitude attempts, and coding submissions. It issues JWTs and owns the application PostgreSQL database.
 
 **Stack:** Java 21, Spring Boot 4, Spring Security (stateless JWT), Spring Data JPA,
 PostgreSQL, Flyway, JJWT, Spring Mail, springdoc-openapi.
@@ -19,11 +18,10 @@ docker compose up --build
 
 1. `docker compose up -d postgres redis mailpit`
 2. Set the environment variables below in your run configuration, with
-   `DB_URL=jdbc:postgresql://localhost:5432/<dbname>` and `MAIL_HOST=localhost`.
+   `DB_URL=jdbc:postgresql://localhost:5433/<dbname>` and `MAIL_HOST=localhost`.
 3. Run the application class.
 
-Inside Docker the database host is `postgres` and the mail host is `mailpit`.
-From the IDE both are `localhost`.
+Inside Docker, use `postgres:5432` and `mailpit:1025`. From the IDE use `localhost` for both hosts. The repository's Compose override publishes PostgreSQL on host port 5433.
 
 Dev inbox (Mailpit): http://localhost:8025 — every email the app sends appears here.
 Swagger UI: http://localhost:8080/swagger-ui.html — OpenAPI JSON: http://localhost:8080/v3/api-docs
@@ -32,7 +30,7 @@ Swagger UI: http://localhost:8080/swagger-ui.html — OpenAPI JSON: http://local
 
 | Variable                                              | Required   | Default / example                                 | Notes                                                                        |
 | ----------------------------------------------------- | ---------- | ------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `DB_URL`                                              | yes        | `jdbc:postgresql://localhost:5432/<dbname>`       |                                                                              |
+| `DB_URL`                                              | yes        | `jdbc:postgresql://localhost:5433/<dbname>`       |                                                                              |
 | `DB_USER`, `DB_PASSWORD`                              | yes        |                                                   |                                                                              |
 | `JWT_SECRET`                                          | yes        | 32+ characters                                    | Same value in the realtime service. Used as raw UTF-8, never base64-decoded. |
 | `JWT_EXPIRY_SECONDS`                                  | no         | `7200`                                            |                                                                              |
@@ -45,7 +43,8 @@ Swagger UI: http://localhost:8080/swagger-ui.html — OpenAPI JSON: http://local
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`             | no         | empty                                             | Both set = admin account created at startup                                  |
 | `SEED_INTERVIEWER_EMAIL`, `SEED_INTERVIEWER_PASSWORD` | no         | empty                                             | Same, for an interviewer                                                     |
 | `SWAGGER_ENABLED`                                     | no         | `true`                                            | `false` turns off Swagger and api-docs                                       |
-| `TEST_DB_URL`                                         | tests only | `jdbc:postgresql://localhost:5432/preppilot_test` |                                                                              |
+| `APP_PISTON_URL`                                     | no         | `http://127.0.0.1:2000`                            | Compose wires `PISTON_URL` into this setting, defaulting to `http://host.docker.internal:2000`. |
+| `TEST_DB_URL`                                         | tests only | `jdbc:postgresql://localhost:5433/preppilot_test` | Set explicitly when using the Compose override. The test fallback uses port 5432. |
 
 ## Endpoints
 
@@ -61,14 +60,16 @@ Swagger UI: http://localhost:8080/swagger-ui.html — OpenAPI JSON: http://local
 | GET, PUT | `/api/me/profile`               | STUDENT            | Own profile                                           |
 | POST     | `/api/admin/users`              | ADMIN              | Create a user with any role                           |
 
+See the [shared API contracts](../docs/contracts.md) for payloads, profile uploads, assessment assignment, timed attempts, and coding routes.
+
 ## Tokens
 
 HS256 JWT with claims `sub` (user UUID), `role` (`STUDENT`, `INTERVIEWER`, `ADMIN`), `iat`, `exp`.
-Sent as `Authorization: Bearer <token>`. Full contract: `docs/jwt-contract.md`.
+Sent as `Authorization: Bearer <token>`. See the [JWT contract](../docs/contracts.md#authentication).
 
 ## Errors
 
-Every error has this shape (see `docs/api-conventions.md`):
+Core API errors use the [shared error conventions](../docs/contracts.md#request-and-response-conventions).
 
 ```json
 {
@@ -88,16 +89,17 @@ Every error has this shape (see `docs/api-conventions.md`):
 - Flyway runs the files in `src/main/resources/db/migration` at startup.
 - Never edit a migration after it is merged. Add a new numbered file instead.
 - Hibernate only validates (`ddl-auto: validate`). Flyway is the only thing that changes the schema.
-- Local database out of sync? `docker compose down -v`, then start again.
+- If startup fails, check `docker compose logs --tail 100 core-service`. For PostgreSQL authentication errors, reconcile the database role password with `DB_PASSWORD` and keep the existing volume.
 
 ## Tests
 
-```
-docker compose exec postgres psql -U <DB_USER> -d postgres -c "CREATE DATABASE preppilot_test;"   # once
+```powershell
+$env:TEST_DB_URL = "jdbc:postgresql://localhost:5433/preppilot_test"
+docker compose exec postgres psql -U $env:DB_USER -d postgres -c "CREATE DATABASE preppilot_test;"   # once
 mvn test
 ```
 
-Set `DB_USER` and `DB_PASSWORD` first. Tests use the `preppilot_test` database and
+Set `DB_USER` and `DB_PASSWORD` in the shell first. Run Compose from the repo root and Maven from `core-service/`. Tests use the `preppilot_test` database and
 refuse to run against anything else. The mail sender is mocked.
 
 ## Package layout

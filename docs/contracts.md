@@ -1,148 +1,73 @@
-# Contracts
+# PrepPilot API contracts
 
-Last updated: Phase 0. Any change to this file needs a PR with approval from the owner of each affected service.
+This reference covers the APIs implemented on `develop`. Use the module references for assessment and coding workflows, and the running core service's [OpenAPI JSON](http://localhost:8080/v3/api-docs) for request and response schemas.
 
-## 1. JWT
+## Service routes and health checks
 
-- Issued by: core-service only
-- Verified by: core-service and realtime-service
-- Algorithm: HS256
-- Secret: env variable `JWT_SECRET`, at least 32 characters, plain text (not Base64). Same value in every service.
-- Claims:
-  - `sub`: user id (UUID string)
-  - `role`: `STUDENT`, `INTERVIEWER` or `ADMIN`
-  - `iat`: issued at (seconds)
-  - `exp`: expiry (seconds)
-- Expiry: 1 hour
-- REST: header `Authorization: Bearer <token>`
-- Socket.IO: `io(url, { auth: { token } })`
+The Docker gateway runs at `http://localhost:8088` by default. Frontend requests use the same origin. The gateway forwards `/api/*` to Spring Boot and `/socket.io/*` to the realtime service, retaining the path in both cases.
 
-## 2. API conventions
+| URL | Purpose |
+| --- | --- |
+| `http://localhost:8088/gateway-health` | Nginx liveness. Returns plain text `ok`. |
+| `http://localhost:8080/actuator/health` | Core health check used by Docker Compose. |
+| `http://localhost:8080/swagger-ui.html` | Local core Swagger UI. Swagger and Actuator are blocked at the gateway. |
+| `http://localhost:4000/health` | Local realtime health and Redis status. Redis failure produces HTTP 503. |
+| `http://localhost:8000/health` | Local ML service health, returning `{"status":"UP","service":"ml-service"}`. |
 
-- Browser calls everything through Nginx on one origin:
-  - `/api/*` goes to core-service
-  - `/socket.io/*` goes to realtime-service
-  - ml-service is internal only and never exposed
-- JSON field names: camelCase (`userId`, not `user_id`)
-- IDs: UUID strings
-- Dates and times: ISO-8601 in UTC, e.g. `2026-11-07T10:30:00Z`
-- Error response (all services):
-  ```json
-  {
-    "status": 400,
-    "error": "VALIDATION_ERROR",
-    "message": "Email is required",
-    "timestamp": "2026-11-07T10:30:00Z"
-  }
-  ```
-- Lists use `?page=0&size=20` and return:
-  ```json
-  { "items": [], "page": 0, "size": 20, "totalItems": 0 }
-  ```
-- Success responses return the object directly, no wrapper.
+The core controller also exposes authenticated `GET /health` on port 8080. There is no `GET /api/health` controller. Use the Actuator URL above to check core health.
 
-## 3. Service-to-service calls
+## Authentication
 
-| From     | To         | Endpoint                | Auth                                                    |
-| -------- | ---------- | ----------------------- | ------------------------------------------------------- |
-| core     | ml-service | `POST /predict`         | none, internal Docker network only                      |
-| realtime | core       | `/internal/*` endpoints | header `X-Internal-Key` (value from `INTERNAL_API_KEY`) |
-| core     | Judge0     | Judge0's own REST API   | none, internal Docker network only                      |
+The core service issues HS256 JWTs. Core and realtime verify them with the same raw UTF-8 `JWT_SECRET` of at least 32 bytes. The claims are `sub` (user UUID), `role` (`STUDENT`, `INTERVIEWER`, or `ADMIN`), and `iat` and `exp` (Unix seconds). The lifetime defaults to 7,200 seconds and is set by `JWT_EXPIRY_SECONDS`. When the token expires, the user signs in again.
 
-Why `X-Internal-Key` for realtime to core: system actions (for example, marking a session started) must work even when no user token is available. Endpoints under `/internal/*` are blocked at Nginx so browsers cannot reach them.
+For protected REST routes, send `Authorization: Bearer <accessToken>`.
 
-Rule: only core-service reads or writes PostgreSQL.
+| Method and path | Access | Body | Success |
+| --- | --- | --- | --- |
+| `POST /api/auth/register` | Public | `fullName`, `email`, `password` | 201 with a message. Creates a student pending email verification and sends an OTP. |
+| `POST /api/auth/verify-email` | Public | `email`, `otp` | 200 with a token and user. |
+| `POST /api/auth/resend-verification` | Public | `email` | 200 with a message. |
+| `POST /api/auth/login` | Public | `email`, `password` | 200 with a token and user. |
+| `POST /api/auth/forgot-password` | Public | `email` | 200 with the same message for known and unknown addresses. |
+| `POST /api/auth/reset-password` | Public | `email`, `otp`, `newPassword` | 200 with a message. |
+| `GET /api/me` | Signed in | — | 200 with the current user. |
+| `POST /api/admin/users` | Admin | `fullName`, `email`, `password`, `role` | 201 with the created, verified user. |
 
-## 4. ML contract
+Login and email verification return `accessToken`, `tokenType` (`Bearer`), `expiresIn` (seconds), and `user`. User fields are `id`, `email`, `fullName`, `role`, and `createdAt`. Message responses contain `message`. OTPs are six-digit strings. Login returns 401 for bad credentials and 403 when valid credentials belong to an account that still needs email verification.
 
-### Request: `POST /predict`
+## Request and response conventions
+
+- JSON fields use camelCase. Resource IDs are UUID strings and timestamps use ISO 8601. JWT time claims are numeric.
+- Successful responses return the resource directly. List routes documented here return arrays, with endpoint-specific filters or limits where available.
+- The core error envelope has `timestamp`, `status`, `error`, `message`, and `path`. Body validation can add `details`, an array of field errors. Nginx uses a smaller JSON envelope with `status`, `error`, and `message` for gateway failures.
 
 ```json
 {
-  "studentId": "3f2a9c1e-0000-0000-0000-000000000000",
-  "features": {
-    "aptitudeAccuracy": 0.72,
-    "quantAccuracy": 0.65,
-    "logicalAccuracy": 0.8,
-    "verbalAccuracy": 0.7,
-    "avgTimePerQuestionSec": 48.5,
-    "codingProblemsSolved": 12,
-    "codingAcceptanceRate": 0.55,
-    "codingAvgDifficulty": 1.8,
-    "interviewCommunication": 3.5,
-    "interviewTechnical": 3.0,
-    "interviewProblemSolving": 3.2,
-    "interviewConfidence": 2.8,
-    "examsAttempted": 5,
-    "scoreConsistency": 0.85,
-    "cgpa": 8.1
-  }
+  "timestamp": "2026-12-06T10:30:00Z",
+  "status": 400,
+  "error": "BAD_REQUEST",
+  "message": "Validation failed",
+  "path": "/api/auth/register",
+  "details": [{ "field": "email", "message": "must be a valid email" }]
 }
 ```
 
-| Field                                                                                    | Type           | Range       | Notes                                                      |
-| ---------------------------------------------------------------------------------------- | -------------- | ----------- | ---------------------------------------------------------- |
-| aptitudeAccuracy, quantAccuracy, logicalAccuracy, verbalAccuracy                         | number         | 0 to 1      | fraction, not percent                                      |
-| avgTimePerQuestionSec                                                                    | number         | 0 and above | seconds                                                    |
-| codingProblemsSolved                                                                     | integer        | 0 and above |                                                            |
-| codingAcceptanceRate                                                                     | number         | 0 to 1      | accepted submissions / total submissions                   |
-| codingAvgDifficulty                                                                      | number         | 1 to 3      | 1 easy, 2 medium, 3 hard                                   |
-| interviewCommunication, interviewTechnical, interviewProblemSolving, interviewConfidence | number         | 1 to 5      | average of interviewer ratings, `null` if no interview yet |
-| examsAttempted                                                                           | integer        | 0 and above |                                                            |
-| scoreConsistency                                                                         | number         | 0 to 1      | 1 means very consistent scores                             |
-| cgpa                                                                                     | number or null | 0 to 10     | optional                                                   |
+## Profiles, assessments, and coding
 
-### Response: success
+| Area | Contract |
+| --- | --- |
+| Student profiles, uploads, staff eligibility and assessment publishing | [Campus profiles and staff assessment API](assessments-api.md) |
+| Practice quiz and timed assessment attempts | [Aptitude and attempt API](aptitude-api.md) |
+| Problem bank, practice submissions and exam coding | [Coding API](api-coding.md) |
 
-```json
-{
-  "status": "OK",
-  "score": 68.4,
-  "category": "DEVELOPING",
-  "modelVersion": "v1.0.0",
-  "contributions": [
-    { "feature": "aptitudeAccuracy", "impact": 8.1 },
-    { "feature": "interviewConfidence", "impact": -5.2 }
-  ]
-}
-```
+Core owns the application PostgreSQL database and calls Piston for code execution. The Docker core service uses `PISTON_URL`, which defaults to `http://host.docker.internal:2000`. Realtime uses Redis for its health check and verifies tokens locally.
 
-- `score`: 0 to 100
-- `category`: `NOT_READY` (below 40), `DEVELOPING` (40 to 69), `READY` (70 and above)
-- `impact`: points added to or removed from the score, positive or negative
+## Realtime
 
-### Response: not enough data
+Connect to Socket.IO with `io(baseUrl, { auth: { token: accessToken } })`. The realtime service also accepts an authorization header during the handshake. It rejects missing or invalid tokens and disconnects when the token expires.
 
-Returned when `examsAttempted` is less than 2:
+The implemented application event is `whoami`. Emit it with an acknowledgement callback to receive `{ userId, role }`. Direct HTTP diagnostics on port 4000 include authenticated `GET /whoami` and admin-only `GET /admin-ping`. The gateway routes Socket.IO traffic only for this service.
 
-```json
-{ "status": "INSUFFICIENT_DATA", "message": "At least 2 exams are required" }
-```
+## Planned integrations
 
-### `GET /health`
-
-```json
-{ "status": "UP", "modelVersion": "v1.0.0" }
-```
-
-## 5. Realtime events (Socket.IO)
-
-Auth: the JWT is checked on connection. Invalid token means the connection is rejected.
-
-| Event           | Sent by | Received by              | Payload                                                                                              |
-| --------------- | ------- | ------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `join-room`     | client  | server                   | `{ "roomCode": "string" }`                                                                           |
-| `user-joined`   | server  | others in room           | `{ "userId": "string", "socketId": "string" }`                                                       |
-| `offer`         | client  | server, then target peer | `{ "to": "socketId", "sdp": {} }`                                                                    |
-| `answer`        | client  | server, then target peer | `{ "to": "socketId", "sdp": {} }`                                                                    |
-| `ice-candidate` | client  | server, then target peer | `{ "to": "socketId", "candidate": {} }`                                                              |
-| `chat-message`  | client  | server, then room        | `{ "roomCode": "string", "text": "string" }`                                                         |
-| `leave-room`    | client  | server                   | `{ "roomCode": "string" }`                                                                           |
-| `user-left`     | server  | others in room           | `{ "userId": "string", "socketId": "string" }`                                                       |
-| `notification`  | server  | one user                 | `{ "id": "string", "type": "string", "title": "string", "body": "string", "createdAt": "ISO date" }` |
-
-Rules:
-
-- Only users invited to the session may join its room (the server checks with core).
-- Maximum 2 participants for an interview room, 5 for a GD room (4 candidates plus 1 observer).
-- Notification types: `EXAM_PUBLISHED`, `SESSION_SCHEDULED`, `SESSION_STARTING`, `RESULT_AVAILABLE`, `SCORE_UPDATED`.
+The readiness-score prediction API, realtime-to-core internal API, and Socket.IO rooms, signaling, chat and notifications are future work. The current ML service exposes only its health route.

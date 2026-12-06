@@ -1,6 +1,6 @@
 # Full test merge guide
 
-Review `feature/fulltest` against `develop`. This change adds profile completion, selective assessment assignment, and separately timed aptitude and coding sections.
+The full test feature is integrated into `develop`. This guide covers the local rollout and review checks for profile completion, selective assessment assignment, and separately timed aptitude and coding sections. See the [staff assessment API](assessments-api.md) and the [student attempt lifecycle](aptitude-api.md#attempt-lifecycle) for the live contracts.
 
 ## What changes
 

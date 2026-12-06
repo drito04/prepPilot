@@ -4,10 +4,10 @@ React + TypeScript single-page app (Vite, Tailwind CSS 4, React Router 7, Vitest
 
 ## Run in development
 
-Start the backend stack first (`docker compose up -d` from the repo root), then:
+Start the backend stack first (`docker compose up -d` from the repo root), then run these commands from `frontend/`.
 
 ```
-npm install
+npm ci
 npm run dev     # http://localhost:5173
 ```
 
