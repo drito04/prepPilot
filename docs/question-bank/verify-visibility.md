@@ -17,7 +17,7 @@ Flyway should apply V11 successfully. Existing questions receive `BOTH`; their I
 
 For a local frontend with missing Monaco files, run `npm ci` inside `frontend` before `npm run dev` or `npm run build`. The existing prebuild/predev script copies Monaco's assets.
 
-Code execution requires the existing Piston service and installed runtimes. If necessary, start it with `docker compose -f infra/piston/compose.yaml up -d` from the repository root. Do not use the old Judge0 profile for this check.
+Code execution uses Piston from the root Compose file. `docker compose up -d --build --wait` starts it and installs the runtimes.
 
 ## Change 1: visibility selector and backward compatibility
 

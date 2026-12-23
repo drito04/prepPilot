@@ -18,10 +18,10 @@ docker compose up --build
 
 1. `docker compose up -d postgres redis mailpit`
 2. Set the environment variables below in your run configuration, with
-   `DB_URL=jdbc:postgresql://localhost:5433/<dbname>` and `MAIL_HOST=localhost`.
+   `DB_URL=jdbc:postgresql://localhost:5432/<dbname>` and `MAIL_HOST=localhost`.
 3. Run the application class.
 
-Inside Docker, use `postgres:5432` and `mailpit:1025`. From the IDE use `localhost` for both hosts. The repository's Compose override publishes PostgreSQL on host port 5433.
+Inside Docker, use `postgres:5432` and `mailpit:1025`. From the IDE use `localhost` for both hosts. The root Compose file publishes PostgreSQL on host port 5432.
 
 Dev inbox (Mailpit): http://localhost:8025 — every email the app sends appears here.
 Swagger UI: http://localhost:8080/swagger-ui.html — OpenAPI JSON: http://localhost:8080/v3/api-docs
@@ -30,7 +30,7 @@ Swagger UI: http://localhost:8080/swagger-ui.html — OpenAPI JSON: http://local
 
 | Variable                                              | Required   | Default / example                                 | Notes                                                                        |
 | ----------------------------------------------------- | ---------- | ------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `DB_URL`                                              | yes        | `jdbc:postgresql://localhost:5433/<dbname>`       |                                                                              |
+| `DB_URL`                                              | yes        | `jdbc:postgresql://localhost:5432/<dbname>`       |                                                                              |
 | `DB_USER`, `DB_PASSWORD`                              | yes        |                                                   |                                                                              |
 | `JWT_SECRET`                                          | yes        | 32+ characters                                    | Same value in the realtime service. Used as raw UTF-8, never base64-decoded. |
 | `JWT_EXPIRY_SECONDS`                                  | no         | `7200`                                            |                                                                              |
@@ -43,8 +43,8 @@ Swagger UI: http://localhost:8080/swagger-ui.html — OpenAPI JSON: http://local
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`             | no         | empty                                             | Both set = admin account created at startup                                  |
 | `SEED_INTERVIEWER_EMAIL`, `SEED_INTERVIEWER_PASSWORD` | no         | empty                                             | Same, for an interviewer                                                     |
 | `SWAGGER_ENABLED`                                     | no         | `true`                                            | `false` turns off Swagger and api-docs                                       |
-| `APP_PISTON_URL`                                     | no         | `http://127.0.0.1:2000`                            | Compose wires `PISTON_URL` into this setting, defaulting to `http://host.docker.internal:2000`. |
-| `TEST_DB_URL`                                         | tests only | `jdbc:postgresql://localhost:5433/preppilot_test` | Set explicitly when using the Compose override. The test fallback uses port 5432. |
+| `APP_PISTON_URL`                                     | no         | `http://127.0.0.1:2000`                            | Compose sets this to `http://piston:2000`. |
+| `TEST_DB_URL`                                         | tests only | `jdbc:postgresql://localhost:5432/preppilot_test` | Set explicitly for a dedicated local test database. |
 
 ## Endpoints
 
@@ -94,7 +94,7 @@ Core API errors use the [shared error conventions](../docs/contracts.md#request-
 ## Tests
 
 ```powershell
-$env:TEST_DB_URL = "jdbc:postgresql://localhost:5433/preppilot_test"
+$env:TEST_DB_URL = "jdbc:postgresql://localhost:5432/preppilot_test"
 docker compose exec postgres psql -U $env:DB_USER -d postgres -c "CREATE DATABASE preppilot_test;"   # once
 mvn test
 ```

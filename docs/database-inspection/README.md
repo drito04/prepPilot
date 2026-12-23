@@ -18,19 +18,19 @@ Open the [complete ER diagram](preppilot-erd.svg) and the [schema-only SQL expor
 | Container and image | `preppilot-postgres-1` / `postgres:16`, healthy at inspection |
 | Database and user | `preppilot` / `preppilot` |
 | Application schema | `public` |
-| Address from Windows or DBeaver | `127.0.0.1:5433` |
+| Address from Windows or DBeaver | `127.0.0.1:5432` |
 | Address from another PrepPilot container | `postgres:5432` |
-| JDBC URL for DBeaver | `jdbc:postgresql://127.0.0.1:5433/preppilot` |
+| JDBC URL for DBeaver | `jdbc:postgresql://127.0.0.1:5432/preppilot` |
 | Persistent Docker volume | `preppilot_pgdata` |
-| Connection config | `DB_NAME`, `DB_USER`, and `DB_PASSWORD` in the repo-root `.env`. The Compose override publishes port 5433. |
+| Connection config | `DB_NAME`, `DB_USER`, and `DB_PASSWORD` in the repo-root `.env`. The root Compose file publishes port 5432. |
 
 1. Keep Docker Desktop and the PrepPilot `postgres` container running.
 2. In DBeaver, choose **New Database Connection**, select **PostgreSQL**, and choose **Next**.
-3. Enter host `127.0.0.1`, port `5433`, database `preppilot`, and username `preppilot`. Enter your currently working PostgreSQL password privately in the password field. There is no SSH tunnel for this local connection.
+3. Enter host `127.0.0.1`, port `5432`, database `preppilot`, and username `preppilot`. Enter your currently working PostgreSQL password privately in the password field. There is no SSH tunnel for this local connection.
 4. Choose **Test Connection**. If prompted to download the PostgreSQL driver, accept the driver download and test again. Choose **Finish** when the connection succeeds.
 5. In Database Navigator, expand **Schemas → public → Tables** or **Views**. Expand a table to find its columns and constraints. For read-only SQL inspection, open the editor, run `BEGIN READ ONLY;`, run your `SELECT` statements in that transaction, and finish with `ROLLBACK;`.
 
-If DBeaver reports a connection refusal, check that the container is running and that you entered the Windows port **5433**. If PostgreSQL rejects the password, check the password currently assigned to the database role. Changing `.env` does not change the password already stored in an existing PostgreSQL volume. The settings above were tested successfully over TCP using `psql`. [Official DBeaver PostgreSQL connection guide](https://dbeaver.com/docs/dbeaver/Database-driver-PostgreSQL/).
+If DBeaver reports a connection refusal, check that the container is running and that you entered the Windows port **5432**. If PostgreSQL rejects the password, check the password currently assigned to the database role. Changing `.env` does not change the password already stored in an existing PostgreSQL volume. The settings above were tested successfully over TCP using `psql`. [Official DBeaver PostgreSQL connection guide](https://dbeaver.com/docs/dbeaver/Database-driver-PostgreSQL/).
 
 ## Tables, views, and exact record counts
 

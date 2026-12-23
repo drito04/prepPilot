@@ -45,7 +45,6 @@ The browser uses the gateway origin for REST and Socket.IO traffic. Nginx retain
 | ML health | Python 3.11, FastAPI | `ml-service/app/main.py` |
 | Gateway | Nginx Alpine | `infra/nginx/default.conf` |
 | Email development | Mailpit | `docker-compose.yml` |
-| Optional coding engine | Judge0 profile and PostgreSQL/Redis | `docker-compose.yml`, `infra/judge0/` |
 
 ## 3. Repository structure
 
@@ -56,9 +55,8 @@ The browser uses the gateway origin for REST and Socket.IO traffic. Nginx retain
 | `realtime-service/` | Socket.IO/HTTP diagnostics, JWT validation, Redis health |
 | `ml-service/` | Placeholder FastAPI health service |
 | `infra/nginx/` | Gateway route and proxy configuration |
-| `infra/piston/` | Piston compose and language setup scripts |
+| `infra/piston/` | Piston bootstrap and language checks |
 | `infra/postgres-init/` | Empty-volume database initialization |
-| `infra/judge0/` | Optional Judge0 configuration and temporary assets |
 | `docs/` | Architecture, contracts, schema and rollout guides |
 | `.github/workflows/` | Frontend, core and realtime CI |
 
@@ -192,8 +190,8 @@ Practice submissions have no attempt context. Exam submissions are checked again
 
 Main compose services:
 
-- `postgres`, `redis`, `core-service`, `realtime-service`, `ml-service`, `frontend`, `mailpit`, `gateway`
+- `postgres`, `redis`, `piston`, `piston-setup`, `core-service`, `realtime-service`, `ml-service`, `frontend`, `mailpit`, `gateway`
 
-The optional `coding` profile provides `judge0-server`, `judge0-worker`, `judge0-db`, `judge0-redis`, though active coding execution is currently implemented through Piston, not Judge0.
+The optional `test` profile provides an isolated PostgreSQL database and `core-tests` service.
 
-PostgreSQL is published on host port 5433 through `docker-compose.override.yml` and internally at 5432 through Compose.
+PostgreSQL is published on host port 5432 and internally at 5432 through Compose.

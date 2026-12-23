@@ -1,26 +1,12 @@
 # PrepPilot — Placement Preparation Tracker
 
-PrepPilot is a placement-preparation platform for aptitude practice, timed assessments, coding practice and coding examinations. The repository is under active development on `develop`.
-
-**Documentation date:** 2026-12-06
-**Checked-in Git HEAD:** `82a89f7` (`develop`)
-**Working tree:** intentionally dirty with Clerk, landing/dashboard, assessment, coding-bank and resizable-workspace changes
+PrepPilot is a placement-preparation platform for aptitude and coding practice, assigned assessments, resume building, company matching, and live interviews. The repository is under active development on `develop`.
 
 For the complete repository handover, use [AGENTS.md](AGENTS.md), [Architecture](docs/ARCHITECTURE.md), [Database](docs/DATABASE.md), [API documentation](docs/API_DOCUMENTATION.md), [Project status](docs/PROJECT_STATUS.md), [Roadmap](docs/DEVELOPMENT_ROADMAP.md), and [AI handover](docs/AI_AGENT_HANDOVER.md).
 
-Company matching now connects saved resumes and assessment performance to company job descriptions. See [Company matching setup and scoring](docs/COMPANY_MATCHING.md) for configuration, usage, and limitations. The older health-only ML descriptions below predate this integration.
+Company matching connects saved resumes and assessment performance to company job descriptions. See [Company matching setup and scoring](docs/COMPANY_MATCHING.md) for configuration, usage, and limitations.
 
 Live interview and group discussion rooms are integrated with scheduling, invitations, shared coding, and LiveKit media. See [Live interviews](docs/LIVE_INTERVIEWS.md) for setup and verification. This integration uses Flyway migrations V26–V28 to coexist with the assessment and company matching migrations.
-
-## Team
-
-| #   | Name   | Role                    | Owns                                   |
-| --- | ------ | ----------------------- | -------------------------------------- |
-| P1  | <name> | Frontend lead           | `frontend/`                            |
-| P2  | <name> | Core backend A          | `core-service/` (auth, users, content) |
-| P3  | <name> | Core backend B          | `core-service/` (exams, coding)        |
-| P4  | <name> | Realtime lead           | `realtime-service/`                    |
-| P5  | <name> | ML and integration lead | `ml-service/`, Docker, Nginx, CI       |
 
 ## Architecture
 
@@ -28,9 +14,9 @@ Live interview and group discussion rooms are integrated with scheduling, invita
 Browser -> Nginx gateway
            |-- /           -> React frontend
            |-- /api/       -> Spring Boot -> PostgreSQL, Piston
-           |-- /socket.io/ -> Node.js     -> Redis
+           |-- /socket.io/, /realtime-api/ -> Node.js -> Redis, PostgreSQL, LiveKit
 
-FastAPI exposes a separate local health endpoint.
+Spring Boot uses the Piston service for code execution and FastAPI for company matching. All local services start from the root `docker-compose.yml`.
 ```
 
 ## Repository structure
@@ -39,8 +25,8 @@ FastAPI exposes a separate local health endpoint.
 | ------------------- | ---------------------------------------------------- |
 | `frontend/`         | React web app                                        |
 | `core-service/`     | Spring Boot auth, profiles, assessments, and coding  |
-| `realtime-service/` | Node.js Socket.IO authentication and diagnostics     |
-| `ml-service/`       | FastAPI health endpoint                              |
+| `realtime-service/` | Node.js interview APIs, Socket.IO and LiveKit integration |
+| `ml-service/`       | FastAPI company matching service                     |
 | `infra/nginx/`      | Gateway configuration                                |
 | `infra/piston/`     | Code runner and language setup                       |
 | `docs/`             | API contracts and feature guides                     |
@@ -62,7 +48,7 @@ Install Docker Desktop and start its Linux engine. From the repository root:
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 # Edit .env before first startup:
 # DB_NAME, DB_USER, DB_PASSWORD, JWT_SECRET
-# Optional: Clerk, seed users, SMTP, gateway port
+# Optional: Clerk, LiveKit, seed users, SMTP, gateway port
 
 docker compose up -d --build --wait
 docker compose ps
@@ -70,13 +56,7 @@ docker compose ps
 
 `.env.example` contains safe placeholders only. Never commit a real `.env`. Existing PostgreSQL volumes retain old credentials; if credentials change, update the database role and `.env` together before recreating the core service.
 
-```powershell
-Open [PrepPilot](http://localhost:8088/login). Start Piston separately and install its runtimes for coding execution:
-
-```powershell
-docker compose -f infra/piston/compose.yaml up -d piston
-.\infra\piston\check-languages.ps1
-```
+Open [PrepPilot](http://localhost:8088/login). The main stack starts Piston and installs/tests its Python, Java and C++ runtimes before core starts. The first download can take several minutes. Run `.\infra\piston\check-languages.ps1` to repeat the runtime smoke check.
 
 | URL | Purpose |
 | --- | --- |
@@ -107,9 +87,9 @@ The current suite results are:
 | Realtime | `cd realtime-service && npm ci && npm test` | 3 files, 32 tests passed |
 | Core | Maven test suite in Maven 21 container against PostgreSQL test DB | 50 tests passed |
 | Frontend build | `cd frontend && npm run build` | Passed |
-| Docker stack | `docker compose up -d --build --wait` | All main services healthy |
+| Docker stack | `docker compose up -d --build --wait` | Starts the application and Piston from one file |
 
-Health endpoints also returned 200 for gateway, core, realtime and ML during local verification. Piston must be treated separately because it is not part of the main Compose stack.
+Health endpoints are available for gateway, core, realtime, ML, and Piston. The `piston-setup` container exits successfully after provisioning runtimes.
 
 ## Key documentation
 

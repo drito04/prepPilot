@@ -8,7 +8,7 @@ import { io } from 'socket.io-client';
 import * as Y from 'yjs';
 
 const origin=process.env.INTERVIEW_TEST_ORIGIN||'http://localhost:8088';
-const pool=new pg.Pool({host:process.env.INTERVIEW_TEST_DB_HOST||'127.0.0.1',port:Number(process.env.INTERVIEW_TEST_DB_PORT||5433),database:process.env.DB_NAME,user:process.env.DB_USER,password:process.env.DB_PASSWORD});
+const pool=new pg.Pool({host:process.env.INTERVIEW_TEST_DB_HOST||'127.0.0.1',port:Number(process.env.INTERVIEW_TEST_DB_PORT||5432),database:process.env.DB_NAME,user:process.env.DB_USER,password:process.env.DB_PASSWORD});
 const users=['INTERVIEWER','STUDENT','STUDENT'].map((role,index)=>({id:randomUUID(),role,name:`Interview smoke ${index}`}));
 const clients=[];let id;const doc=new Y.Doc();
 const token=user=>jwt.sign({role:user.role},process.env.JWT_SECRET,{subject:user.id,expiresIn:600,algorithm:'HS256'});

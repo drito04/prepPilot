@@ -15,8 +15,7 @@
 2. Add or complete a real Clerk end-to-end test using a non-production instance.
 3. Document and test Clerk staff provisioning and account linking.
 4. Resolve realtime npm audit findings or document accepted risks.
-5. Establish Piston startup and runtime installation as one documented/automated setup step.
-6. Decide whether Judge0 remains supported or remove dead/placeholder configuration.
+5. Keep the unified Piston startup and runtime installation healthy across Docker upgrades.
 7. Add database backup/restore and credential migration procedures.
 8. Add smoke tests for:
    - gateway routing

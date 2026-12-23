@@ -179,7 +179,6 @@ CI runs frontend lint/test/build, realtime npm test, and core Maven test against
 - Assessment snapshots
 - Legacy refresh/revoke tokens
 - Production deployment/TLS/secrets automation
-- Judge0 as an active coding backend
 
 ## Common failure modes
 
@@ -193,7 +192,7 @@ Confirm whether Clerk or legacy auth is active. Do not send password/OTP request
 
 ### Piston unavailable
 
-Start Piston and install runtimes. Check `APP_PISTON_URL`/`PISTON_URL`; Compose core defaults to `host.docker.internal:2000`.
+Start the root Compose stack and inspect `piston` and `piston-setup` logs. Compose core uses `APP_PISTON_URL=http://piston:2000`.
 
 ### Core migration failure
 

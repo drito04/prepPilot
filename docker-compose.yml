@@ -28,10 +28,45 @@ services:
       timeout: 3s
       retries: 10
 
+  piston:
+    image: ghcr.io/engineer-man/piston
+    privileged: true
+    restart: unless-stopped
+    environment:
+      PISTON_RUN_TIMEOUT: 10000
+      PISTON_RUN_CPU_TIME: 15000
+      PISTON_COMPILE_TIMEOUT: 20000
+      PISTON_COMPILE_CPU_TIME: 30000
+      PISTON_OUTPUT_MAX_SIZE: 65536
+    ports:
+      - "127.0.0.1:2000:2000"
+    volumes:
+      - piston-data:/piston
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:2000/api/v2/runtimes', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  piston-setup:
+    image: node:24-alpine
+    working_dir: /setup
+    command: ["node", "bootstrap.mjs"]
+    environment:
+      PISTON_URL: http://piston:2000
+    volumes:
+      - ./infra/piston/bootstrap.mjs:/setup/bootstrap.mjs:ro
+      - piston-data:/piston
+    depends_on:
+      piston:
+        condition: service_healthy
+    restart: "no"
+
   core-service:
     build: ./core-service
     environment:
-      APP_PISTON_URL: ${PISTON_URL:-http://host.docker.internal:2000}
+      APP_PISTON_URL: http://piston:2000
       ML_SERVICE_URL: http://ml-service:8000
       ML_SERVICE_TOKEN: ${ML_SERVICE_TOKEN:-}
       DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME}
@@ -60,6 +95,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      piston-setup:
+        condition: service_completed_successfully
     healthcheck:
       test:
         [
@@ -185,84 +222,39 @@ services:
       timeout: 3s
       retries: 5
 
-  judge0-server:
-    image: judge0/judge0:1.13.1
-    profiles: ["coding"]
-    privileged: true # required by Judge0's sandbox
-    restart: unless-stopped
-    volumes:
-      - type: bind
-        source: ./infra/judge0/judge0.conf
-        target: /judge0.conf
-        read_only: true
-        bind:
-          create_host_path: false
-    ports:
-      - "127.0.0.1:2358:2358" # this machine only; never published on a public interface
-    depends_on:
-      judge0-db:
-        condition: service_healthy
-      judge0-redis:
-        condition: service_healthy
-
-  judge0-worker:
-    image: judge0/judge0:1.13.1
-    profiles: ["coding"]
-    command: ["./scripts/workers"]
-    privileged: true
-    restart: unless-stopped
-    volumes:
-      - type: bind
-        source: ./infra/judge0/judge0.conf
-        target: /judge0.conf
-        read_only: true
-        bind:
-          create_host_path: false
-    depends_on:
-      judge0-db:
-        condition: service_healthy
-      judge0-redis:
-        condition: service_healthy
-
-  judge0-db:
-    image: postgres:16.2
-    profiles: ["coding"]
-    env_file:
-      - path: ./infra/judge0/judge0.conf
-        required: false
-    volumes:
-      - judge0-data:/var/lib/postgresql/data/
-    restart: unless-stopped
+  test-db:
+    profiles: ["test"]
+    image: postgres:16
+    environment:
+      POSTGRES_DB: preppilot_test
+      POSTGRES_USER: ci_user
+      POSTGRES_PASSWORD: ci_password
+    tmpfs:
+      - /var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  judge0-redis:
-    image: redis:7.2.4
-    profiles: ["coding"]
-    env_file:
-      - path: ./infra/judge0/judge0.conf
-        required: false
-    command:
-      [
-        "bash",
-        "-c",
-        'docker-entrypoint.sh --appendonly no --requirepass "$$REDIS_PASSWORD"',
-      ]
-    restart: unless-stopped
-    healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          'redis-cli --no-auth-warning -a "$$REDIS_PASSWORD" ping | grep -q PONG',
-        ]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -U ci_user -d preppilot_test"]
+      interval: 2s
       timeout: 3s
-      retries: 10
+      retries: 30
+
+  core-tests:
+    profiles: ["test"]
+    image: maven:3.9-eclipse-temurin-21
+    working_dir: /workspace
+    volumes:
+      - ./core-service:/workspace
+      - maven-cache:/root/.m2
+    environment:
+      TEST_DB_URL: jdbc:postgresql://test-db:5432/preppilot_test
+      DB_USER: ci_user
+      DB_PASSWORD: ci_password
+    depends_on:
+      test-db:
+        condition: service_healthy
+    command: ["mvn", "-B", "-ntp", "test"]
 
 volumes:
   ml-models:
   pgdata:
-  judge0-data:
+  piston-data:
+  maven-cache:

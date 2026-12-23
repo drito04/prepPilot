@@ -18,18 +18,17 @@ Files changed for this update (the repository also contains earlier unrelated un
 
 - Frontend: `src/pages/InterviewRoomPage.tsx`, `src/pages/interviews.css`, `src/components/SolutionEditor.tsx`, `src/api/interviews.ts`, plus `InterviewRoomPage.test.tsx` and `SolutionEditor.test.tsx`.
 - Realtime: `src/interviews/service.js`, `store.js`, `transport.js`, `test/interviews.test.js`, `Dockerfile`, `.dockerignore`, and verification scripts under `scripts/`.
-- Verification/setup: `infra/compose.interview-tests.yaml` and this document. No migrations, authentication modes, user credentials, commits or pushes were changed by this update.
+- Verification/setup: this document and the root Compose `test` profile.
 
 Reproduce from the repository root (PowerShell):
 
 ```powershell
 docker compose config --quiet
 docker compose up -d --build --wait
-docker compose -f infra/piston/compose.yaml up -d piston
 .\infra\piston\check-languages.ps1
 docker compose exec -T realtime-service node scripts/check-interview-flow.mjs
 docker compose exec -T realtime-service node scripts/check-interview-media.mjs
-docker compose -p preppilot-verify -f infra/compose.interview-tests.yaml up --abort-on-container-exit --exit-code-from core-tests
+docker compose --profile test run --rm core-tests
 Push-Location realtime-service
 npm.cmd ci
 npm.cmd test
@@ -42,7 +41,7 @@ npm.cmd run build
 Pop-Location
 ```
 
-The API/socket smoke command is for the local legacy-auth Compose setup, requires the root `.env` and host database port 5433, creates synthetic users, sends no email, and removes only its own records. Never print its tokens or environment values. `infra/compose.interview-tests.yaml` uses a separate tmpfs PostgreSQL instance and never targets the application database. Browser verification fixtures can be created/removed with `realtime-service/scripts/browser-interview-fixture.mjs`; they send no invitations and must be removed after inspection. Application: http://localhost:8088.
+The API/socket smoke command is for the local legacy-auth Compose setup, requires the root `.env` and host database port 5432, creates synthetic users, sends no email, and removes only its own records. Never print its tokens or environment values. The Compose `test` profile uses a separate tmpfs PostgreSQL instance and never targets the application database. Browser verification fixtures can be created/removed with `realtime-service/scripts/browser-interview-fixture.mjs`; they send no invitations and must be removed after inspection. Application: http://localhost:8088.
 
 ## Local update — 2026-12-07
 
@@ -111,7 +110,6 @@ Create the project credentials in LiveKit Cloud. Egress needs permission to writ
 docker compose config --quiet
 docker compose up -d --build --wait
 docker compose ps
-docker compose -f infra/piston/compose.yaml up -d piston
 .\infra\piston\check-languages.ps1
 ```
 

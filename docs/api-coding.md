@@ -31,7 +31,7 @@ See [live visibility verification](question-bank/verify-visibility.md) for start
 
 ## Editor and execution
 
-From the repository root, start the separate Piston stack with `docker compose -f infra/piston/compose.yaml up -d piston`. Run `infra/piston/check-languages.ps1` from PowerShell on the Docker host to install missing runtimes and execute a smoke test for Python 3, Java, and C++. The frontend serves Monaco assets from the application itself.
+The root `docker compose up -d --build --wait` starts Piston and installs Python, Java, and C++ automatically. Run `infra/piston/check-languages.ps1` from PowerShell to repeat the runtime smoke test. The frontend serves Monaco assets from the application itself.
 
 Practice Run and Submit accept `problemId`, `sourceCode`, and `language` (`PYTHON`, `JAVA`, or `CPP`). Omitting the language uses Python for practice. Exam Run and Submit require `language` and take the problem ID from the path. Both flows limit `sourceCode` to 65,536 characters. Java submissions use `Main.java` and C++ submissions use `main.cpp`. Browser drafts are kept separately for each student, problem, and language.
 

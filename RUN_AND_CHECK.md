@@ -23,10 +23,9 @@ docker compose ps
 
 All main containers should show **running**; services with health checks should show **healthy**. Open [PrepPilot](http://localhost:8088/login). Verification and invitation emails go to [Mailpit](http://localhost:8025) with the default local mail settings.
 
-For coding practice and interview code execution, start Piston separately:
+Piston starts with the application. Its setup container installs and checks Python, Java, and C++ on the first run; downloading the runtimes can take several minutes. To repeat the language check:
 
 ```powershell
-docker compose -f infra/piston/compose.yaml up -d piston
 .\infra\piston\check-languages.ps1
 ```
 

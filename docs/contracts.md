@@ -60,7 +60,7 @@ Login and email verification return `accessToken`, `tokenType` (`Bearer`), `expi
 | Practice quiz and timed assessment attempts | [Aptitude and attempt API](aptitude-api.md) |
 | Problem bank, practice submissions and exam coding | [Coding API](api-coding.md) |
 
-Core owns the application PostgreSQL database and calls Piston for code execution. The Docker core service uses `PISTON_URL`, which defaults to `http://host.docker.internal:2000`. Realtime uses Redis for its health check and verifies tokens locally.
+Core owns the application PostgreSQL database and calls Piston for code execution. The Docker core service sets `APP_PISTON_URL` to `http://piston:2000`. Realtime uses Redis for its health check and verifies tokens locally.
 
 ## Realtime
 

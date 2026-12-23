@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
-const pool=new pg.Pool({host:'127.0.0.1',port:5433,database:process.env.DB_NAME,user:process.env.DB_USER,password:process.env.DB_PASSWORD});
+const pool=new pg.Pool({host:'127.0.0.1',port:5432,database:process.env.DB_NAME,user:process.env.DB_USER,password:process.env.DB_PASSWORD});
 const [action,reference]=process.argv.slice(2);assert.match(reference||'',/^[a-f0-9-]{36}$/);
 const db=await pool.connect();
 try {

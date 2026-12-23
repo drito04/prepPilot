@@ -73,10 +73,9 @@ The application is suitable for a team demo and continued feature development, b
 
 ### Coding execution
 
-- Piston is implemented and can be started separately.
-- The Docker application references Piston through `host.docker.internal:2000`.
+- Piston starts in the root Compose stack with automatic language setup.
+- The Docker application references Piston through `http://piston:2000`.
 - The language setup scripts exist.
-- Judge0 is configured as an optional Compose profile but is not the active Piston implementation.
 
 ### Realtime
 
@@ -119,8 +118,6 @@ No source implementation was found for the live interview, group discussion or r
 4. Coding exam problem visibility is dynamic rather than snapshotted when an assessment is published.
 5. Piston runner has only process-level concurrency and no queue/distributed capacity policy.
 6. Piston package/runtime availability is deployment-dependent.
-7. Main Compose does not include Piston.
-8. The Judge0 profile is separate and inactive for current APIs.
 9. Migration order may require Flyway out-of-order for old databases that applied independent branch migrations.
 10. The working tree is large and mixed; committing before review could combine unrelated changes.
 11. There is no explicit production deployment workflow, TLS setup or secrets manager.
