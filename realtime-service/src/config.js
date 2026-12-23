@@ -5,6 +5,7 @@ export function loadConfig(env = process.env) {
   }
   return {
     port: Number(env.PORT ?? 4000),
+    coreOrigin: env.CORE_SERVICE_ORIGIN?.trim() || 'http://localhost:8080',
     jwtSecret,
     clerkCoreOrigin: env.CLERK_ISSUER?.trim()
       ? (env.CORE_SERVICE_ORIGIN?.trim() || "http://localhost:8080") : undefined,

@@ -1,0 +1,1287 @@
+{
+  "Java": [
+    "Java"
+  ],
+  "Spring Boot": [
+    "Spring Boot"
+  ],
+  "Spring MVC": [
+    "Spring MVC"
+  ],
+  "Hibernate": [
+    "Hibernate"
+  ],
+  "JPA": [
+    "JPA"
+  ],
+  "MySQL": [
+    "MySQL"
+  ],
+  "PostgreSQL": [
+    "PostgreSQL",
+    "Postgres"
+  ],
+  "REST APIs": [
+    "REST APIs",
+    "RESTful APIs",
+    "REST API"
+  ],
+  "Microservices": [
+    "Microservices"
+  ],
+  "Maven": [
+    "Maven"
+  ],
+  "Gradle": [
+    "Gradle"
+  ],
+  "JUnit": [
+    "JUnit"
+  ],
+  "Mockito": [
+    "Mockito"
+  ],
+  "Apache Kafka": [
+    "Apache Kafka",
+    "Kafka"
+  ],
+  "Redis": [
+    "Redis"
+  ],
+  "Spring Security": [
+    "Spring Security"
+  ],
+  "JWT": [
+    "JWT"
+  ],
+  "Swagger": [
+    "Swagger"
+  ],
+  "JDBC": [
+    "JDBC"
+  ],
+  "Python": [
+    "Python"
+  ],
+  "scikit-learn": [
+    "scikit-learn",
+    "sklearn"
+  ],
+  "pandas": [
+    "pandas"
+  ],
+  "NumPy": [
+    "NumPy"
+  ],
+  "TensorFlow": [
+    "TensorFlow",
+    "TF"
+  ],
+  "PyTorch": [
+    "PyTorch"
+  ],
+  "Keras": [
+    "Keras"
+  ],
+  "NLP": [
+    "NLP",
+    "Natural Language Processing"
+  ],
+  "Computer Vision": [
+    "Computer Vision",
+    "CV"
+  ],
+  "Hugging Face": [
+    "Hugging Face",
+    "HuggingFace"
+  ],
+  "XGBoost": [
+    "XGBoost"
+  ],
+  "Machine Learning": [
+    "Machine Learning",
+    "ML"
+  ],
+  "MLflow": [
+    "MLflow"
+  ],
+  "Feature Engineering": [
+    "Feature Engineering"
+  ],
+  "Deep Learning": [
+    "Deep Learning",
+    "DL"
+  ],
+  "OpenCV": [
+    "OpenCV"
+  ],
+  "FastAPI": [
+    "FastAPI"
+  ],
+  "Matplotlib": [
+    "Matplotlib"
+  ],
+  "Seaborn": [
+    "Seaborn"
+  ],
+  "JavaScript": [
+    "JavaScript",
+    "JS"
+  ],
+  "TypeScript": [
+    "TypeScript",
+    "TS"
+  ],
+  "React": [
+    "React",
+    "React.js",
+    "ReactJS"
+  ],
+  "Next.js": [
+    "Next.js",
+    "NextJS"
+  ],
+  "Node.js": [
+    "Node.js",
+    "Node",
+    "NodeJS"
+  ],
+  "Express": [
+    "Express",
+    "Express.js",
+    "ExpressJS"
+  ],
+  "MongoDB": [
+    "MongoDB"
+  ],
+  "HTML5": [
+    "HTML5",
+    "HTML"
+  ],
+  "CSS3": [
+    "CSS3",
+    "CSS"
+  ],
+  "Tailwind CSS": [
+    "Tailwind CSS",
+    "Tailwind"
+  ],
+  "Redux": [
+    "Redux"
+  ],
+  "GraphQL": [
+    "GraphQL"
+  ],
+  "WebSockets": [
+    "WebSockets"
+  ],
+  "Jest": [
+    "Jest"
+  ],
+  "Webpack": [
+    "Webpack"
+  ],
+  "Vite": [
+    "Vite"
+  ],
+  "Prisma": [
+    "Prisma"
+  ],
+  "Firebase": [
+    "Firebase"
+  ],
+  "Bootstrap": [
+    "Bootstrap"
+  ],
+  "SQL": [
+    "SQL"
+  ],
+  "Excel": [
+    "Excel",
+    "MS Excel",
+    "Microsoft Excel"
+  ],
+  "Power BI": [
+    "Power BI"
+  ],
+  "Tableau": [
+    "Tableau"
+  ],
+  "Statistics": [
+    "Statistics"
+  ],
+  "A/B Testing": [
+    "A/B Testing"
+  ],
+  "Data Cleaning": [
+    "Data Cleaning"
+  ],
+  "Data Visualization": [
+    "Data Visualization"
+  ],
+  "ETL": [
+    "ETL"
+  ],
+  "Looker": [
+    "Looker"
+  ],
+  "Google Analytics": [
+    "Google Analytics"
+  ],
+  "BigQuery": [
+    "BigQuery"
+  ],
+  "Snowflake": [
+    "Snowflake"
+  ],
+  "DAX": [
+    "DAX"
+  ],
+  "Pivot Tables": [
+    "Pivot Tables"
+  ],
+  "Hypothesis Testing": [
+    "Hypothesis Testing"
+  ],
+  "Regression Analysis": [
+    "Regression Analysis"
+  ],
+  "Alteryx": [
+    "Alteryx"
+  ],
+  "SAS": [
+    "SAS"
+  ],
+  "Docker": [
+    "Docker"
+  ],
+  "Kubernetes": [
+    "Kubernetes",
+    "K8s"
+  ],
+  "AWS": [
+    "AWS",
+    "Amazon Web Services"
+  ],
+  "Terraform": [
+    "Terraform"
+  ],
+  "Linux": [
+    "Linux"
+  ],
+  "CI/CD": [
+    "CI/CD"
+  ],
+  "Jenkins": [
+    "Jenkins"
+  ],
+  "GitHub Actions": [
+    "GitHub Actions",
+    "GH Actions"
+  ],
+  "Ansible": [
+    "Ansible"
+  ],
+  "Prometheus": [
+    "Prometheus"
+  ],
+  "Grafana": [
+    "Grafana"
+  ],
+  "Bash Scripting": [
+    "Bash Scripting",
+    "Bash"
+  ],
+  "Nginx": [
+    "Nginx"
+  ],
+  "Helm": [
+    "Helm"
+  ],
+  "Azure": [
+    "Azure"
+  ],
+  "GCP": [
+    "GCP",
+    "Google Cloud Platform",
+    "Google Cloud"
+  ],
+  "Git": [
+    "Git"
+  ],
+  "ELK Stack": [
+    "ELK Stack"
+  ],
+  "ArgoCD": [
+    "ArgoCD"
+  ],
+  "C++": [
+    "C++",
+    "CPP"
+  ],
+  "C#": [
+    "C#",
+    "CSharp"
+  ],
+  "Golang": [
+    "Golang",
+    "Go Language"
+  ],
+  "Rust": [
+    "Rust"
+  ],
+  "Ruby": [
+    "Ruby"
+  ],
+  "PHP": [
+    "PHP"
+  ],
+  "Swift": [
+    "Swift"
+  ],
+  "Kotlin": [
+    "Kotlin"
+  ],
+  "Scala": [
+    "Scala"
+  ],
+  "Perl": [
+    "Perl"
+  ],
+  "Dart": [
+    "Dart"
+  ],
+  "Julia": [
+    "Julia"
+  ],
+  "MATLAB": [
+    "MATLAB"
+  ],
+  "R Programming": [
+    "R Programming",
+    "R Studio",
+    "RStudio"
+  ],
+  "Haskell": [
+    "Haskell"
+  ],
+  "Elixir": [
+    "Elixir"
+  ],
+  "Django": [
+    "Django"
+  ],
+  "Flask": [
+    "Flask"
+  ],
+  "Spring": [
+    "Spring",
+    "Spring Framework"
+  ],
+  "Ruby on Rails": [
+    "Ruby on Rails",
+    "Rails"
+  ],
+  "ASP.NET": [
+    "ASP.NET",
+    ".NET Core",
+    "DotNet"
+  ],
+  "Laravel": [
+    "Laravel"
+  ],
+  "Symfony": [
+    "Symfony"
+  ],
+  "NestJS": [
+    "NestJS"
+  ],
+  "Fastify": [
+    "Fastify"
+  ],
+  "Vue.js": [
+    "Vue.js",
+    "Vue",
+    "VueJS"
+  ],
+  "Angular": [
+    "Angular",
+    "AngularJS"
+  ],
+  "Svelte": [
+    "Svelte",
+    "SvelteKit"
+  ],
+  "jQuery": [
+    "jQuery"
+  ],
+  "Sass": [
+    "Sass",
+    "SCSS"
+  ],
+  "Less": [
+    "Less"
+  ],
+  "Material UI": [
+    "Material UI",
+    "MUI"
+  ],
+  "Chakra UI": [
+    "Chakra UI"
+  ],
+  "Ant Design": [
+    "Ant Design"
+  ],
+  "Three.js": [
+    "Three.js"
+  ],
+  "D3.js": [
+    "D3.js"
+  ],
+  "Chart.js": [
+    "Chart.js"
+  ],
+  "Storybook": [
+    "Storybook"
+  ],
+  "Electron": [
+    "Electron"
+  ],
+  "Tauri": [
+    "Tauri"
+  ],
+  "Flutter": [
+    "Flutter"
+  ],
+  "React Native": [
+    "React Native"
+  ],
+  "Ionic": [
+    "Ionic"
+  ],
+  "Xamarin": [
+    "Xamarin"
+  ],
+  "Oracle DB": [
+    "Oracle DB",
+    "Oracle Database"
+  ],
+  "SQLite": [
+    "SQLite"
+  ],
+  "MariaDB": [
+    "MariaDB"
+  ],
+  "Cassandra": [
+    "Cassandra"
+  ],
+  "DynamoDB": [
+    "DynamoDB"
+  ],
+  "Elasticsearch": [
+    "Elasticsearch"
+  ],
+  "Neo4j": [
+    "Neo4j"
+  ],
+  "CouchDB": [
+    "CouchDB"
+  ],
+  "InfluxDB": [
+    "InfluxDB"
+  ],
+  "TimescaleDB": [
+    "TimescaleDB"
+  ],
+  "CockroachDB": [
+    "CockroachDB"
+  ],
+  "Supabase": [
+    "Supabase"
+  ],
+  "Appwrite": [
+    "Appwrite"
+  ],
+  "Sequelize": [
+    "Sequelize"
+  ],
+  "TypeORM": [
+    "TypeORM"
+  ],
+  "Mongoose": [
+    "Mongoose"
+  ],
+  "RabbitMQ": [
+    "RabbitMQ"
+  ],
+  "gRPC": [
+    "gRPC"
+  ],
+  "OAuth2": [
+    "OAuth2",
+    "OAuth 2.0"
+  ],
+  "OpenID Connect": [
+    "OpenID Connect",
+    "OIDC"
+  ],
+  "Keycloak": [
+    "Keycloak"
+  ],
+  "Auth0": [
+    "Auth0"
+  ],
+  "Selenium": [
+    "Selenium"
+  ],
+  "Cypress": [
+    "Cypress"
+  ],
+  "Playwright": [
+    "Playwright"
+  ],
+  "PyTest": [
+    "PyTest",
+    "pytest"
+  ],
+  "TestNG": [
+    "TestNG"
+  ],
+  "Cucumber": [
+    "Cucumber"
+  ],
+  "Postman": [
+    "Postman"
+  ],
+  "Insomnia": [
+    "Insomnia"
+  ],
+  "OpenAPI": [
+    "OpenAPI"
+  ],
+  "Apache Spark": [
+    "Apache Spark",
+    "PySpark",
+    "Spark"
+  ],
+  "Hadoop": [
+    "Hadoop"
+  ],
+  "Apache Airflow": [
+    "Apache Airflow",
+    "Airflow"
+  ],
+  "dbt": [
+    "dbt"
+  ],
+  "Apache Flink": [
+    "Apache Flink",
+    "Flink"
+  ],
+  "Databricks": [
+    "Databricks"
+  ],
+  "Redshift": [
+    "Redshift",
+    "Amazon Redshift"
+  ],
+  "Apache Hive": [
+    "Apache Hive",
+    "Hive"
+  ],
+  "Presto": [
+    "Presto"
+  ],
+  "Trino": [
+    "Trino"
+  ],
+  "ClickHouse": [
+    "ClickHouse"
+  ],
+  "DuckDB": [
+    "DuckDB"
+  ],
+  "PowerShell": [
+    "PowerShell"
+  ],
+  "Zsh": [
+    "Zsh"
+  ],
+  "HAProxy": [
+    "HAProxy"
+  ],
+  "Traefik": [
+    "Traefik"
+  ],
+  "Istio": [
+    "Istio"
+  ],
+  "Consul": [
+    "Consul"
+  ],
+  "HashiCorp Vault": [
+    "HashiCorp Vault"
+  ],
+  "Pulumi": [
+    "Pulumi"
+  ],
+  "CloudFormation": [
+    "CloudFormation",
+    "AWS CloudFormation"
+  ],
+  "Bicep": [
+    "Bicep"
+  ],
+  "Datadog": [
+    "Datadog"
+  ],
+  "New Relic": [
+    "New Relic"
+  ],
+  "Splunk": [
+    "Splunk"
+  ],
+  "Sentry": [
+    "Sentry"
+  ],
+  "OpenTelemetry": [
+    "OpenTelemetry"
+  ],
+  "Jaeger": [
+    "Jaeger"
+  ],
+  "Zipkin": [
+    "Zipkin"
+  ],
+  "GitLab CI": [
+    "GitLab CI"
+  ],
+  "CircleCI": [
+    "CircleCI"
+  ],
+  "Travis CI": [
+    "Travis CI"
+  ],
+  "TeamCity": [
+    "TeamCity"
+  ],
+  "Spinnaker": [
+    "Spinnaker"
+  ],
+  "FluxCD": [
+    "FluxCD"
+  ],
+  "Rancher": [
+    "Rancher"
+  ],
+  "OpenShift": [
+    "OpenShift"
+  ],
+  "Amazon ECS": [
+    "Amazon ECS",
+    "AWS ECS"
+  ],
+  "Amazon EKS": [
+    "Amazon EKS",
+    "AWS EKS"
+  ],
+  "Google GKE": [
+    "Google GKE"
+  ],
+  "Azure AKS": [
+    "Azure AKS"
+  ],
+  "AWS Lambda": [
+    "AWS Lambda"
+  ],
+  "AWS EC2": [
+    "AWS EC2"
+  ],
+  "Amazon S3": [
+    "Amazon S3",
+    "AWS S3"
+  ],
+  "Amazon RDS": [
+    "Amazon RDS",
+    "AWS RDS"
+  ],
+  "CloudFront": [
+    "CloudFront"
+  ],
+  "Route53": [
+    "Route53"
+  ],
+  "CloudWatch": [
+    "CloudWatch"
+  ],
+  "Vertex AI": [
+    "Vertex AI"
+  ],
+  "Amazon SageMaker": [
+    "Amazon SageMaker",
+    "SageMaker"
+  ],
+  "LangChain": [
+    "LangChain"
+  ],
+  "LlamaIndex": [
+    "LlamaIndex"
+  ],
+  "Transformers": [
+    "Transformers"
+  ],
+  "spaCy": [
+    "spaCy"
+  ],
+  "NLTK": [
+    "NLTK"
+  ],
+  "Gensim": [
+    "Gensim"
+  ],
+  "LightGBM": [
+    "LightGBM"
+  ],
+  "CatBoost": [
+    "CatBoost"
+  ],
+  "Statsmodels": [
+    "Statsmodels"
+  ],
+  "Optuna": [
+    "Optuna"
+  ],
+  "Weights & Biases": [
+    "Weights & Biases",
+    "W&B"
+  ],
+  "DVC": [
+    "DVC"
+  ],
+  "Ray": [
+    "Ray"
+  ],
+  "ONNX": [
+    "ONNX"
+  ],
+  "TensorRT": [
+    "TensorRT"
+  ],
+  "Triton": [
+    "Triton"
+  ],
+  "CUDA": [
+    "CUDA"
+  ],
+  "cuDNN": [
+    "cuDNN"
+  ],
+  "YOLO": [
+    "YOLO",
+    "YOLOv8"
+  ],
+  "Detectron2": [
+    "Detectron2"
+  ],
+  "MediaPipe": [
+    "MediaPipe"
+  ],
+  "Pillow": [
+    "Pillow",
+    "PIL"
+  ],
+  "Plotly": [
+    "Plotly"
+  ],
+  "Bokeh": [
+    "Bokeh"
+  ],
+  "Altair": [
+    "Altair"
+  ],
+  "Streamlit": [
+    "Streamlit"
+  ],
+  "Gradio": [
+    "Gradio"
+  ],
+  "Polars": [
+    "Polars"
+  ],
+  "Dask": [
+    "Dask"
+  ],
+  "Numba": [
+    "Numba"
+  ],
+  "SciPy": [
+    "SciPy"
+  ],
+  "Jupyter": [
+    "Jupyter",
+    "JupyterLab"
+  ],
+  "Colab": [
+    "Colab",
+    "Google Colab"
+  ],
+  "ESLint": [
+    "ESLint"
+  ],
+  "Prettier": [
+    "Prettier"
+  ],
+  "Babel": [
+    "Babel"
+  ],
+  "Rollup": [
+    "Rollup"
+  ],
+  "Parcel": [
+    "Parcel"
+  ],
+  "esbuild": [
+    "esbuild"
+  ],
+  "Turbopack": [
+    "Turbopack"
+  ],
+  "npm": [
+    "npm"
+  ],
+  "yarn": [
+    "yarn"
+  ],
+  "pnpm": [
+    "pnpm"
+  ],
+  "Bun": [
+    "Bun"
+  ],
+  "Deno": [
+    "Deno"
+  ],
+  "Apollo GraphQL": [
+    "Apollo GraphQL"
+  ],
+  "tRPC": [
+    "tRPC"
+  ],
+  "Socket.IO": [
+    "Socket.IO"
+  ],
+  "Drizzle ORM": [
+    "Drizzle ORM"
+  ],
+  "Knex.js": [
+    "Knex.js"
+  ],
+  "Stripe": [
+    "Stripe"
+  ],
+  "Twilio": [
+    "Twilio"
+  ],
+  "SendGrid": [
+    "SendGrid"
+  ],
+  "Ubuntu": [
+    "Ubuntu"
+  ],
+  "CentOS": [
+    "CentOS"
+  ],
+  "Debian": [
+    "Debian"
+  ],
+  "Alpine Linux": [
+    "Alpine Linux"
+  ],
+  "Windows Server": [
+    "Windows Server"
+  ],
+  "Active Directory": [
+    "Active Directory"
+  ],
+  "TCP/IP": [
+    "TCP/IP"
+  ],
+  "HTTP/2": [
+    "HTTP/2"
+  ],
+  "SSL/TLS": [
+    "SSL/TLS"
+  ],
+  "Wireshark": [
+    "Wireshark"
+  ],
+  "Nmap": [
+    "Nmap"
+  ],
+  "OWASP": [
+    "OWASP"
+  ],
+  "SonarQube": [
+    "SonarQube"
+  ],
+  "Snyk": [
+    "Snyk"
+  ],
+  "Trivy": [
+    "Trivy"
+  ],
+  "Vagrant": [
+    "Vagrant"
+  ],
+  "Packer": [
+    "Packer"
+  ],
+  "Nomad": [
+    "Nomad"
+  ],
+  "Ceph": [
+    "Ceph"
+  ],
+  "MinIO": [
+    "MinIO"
+  ],
+  "Zookeeper": [
+    "Zookeeper"
+  ],
+  "Etcd": [
+    "Etcd"
+  ],
+  "CoreDNS": [
+    "CoreDNS"
+  ],
+  "Envoy": [
+    "Envoy"
+  ],
+  "Kong": [
+    "Kong"
+  ],
+  "Apigee": [
+    "Apigee"
+  ],
+  "Protobuf": [
+    "Protobuf",
+    "Protocol Buffers"
+  ],
+  "Apache Avro": [
+    "Apache Avro"
+  ],
+  "Apache Thrift": [
+    "Apache Thrift"
+  ],
+  "YAML": [
+    "YAML"
+  ],
+  "XML": [
+    "XML"
+  ],
+  "Regex": [
+    "Regex",
+    "Regular Expressions"
+  ],
+  "Agile": [
+    "Agile"
+  ],
+  "Scrum": [
+    "Scrum"
+  ],
+  "Kanban": [
+    "Kanban"
+  ],
+  "Jira": [
+    "Jira"
+  ],
+  "Confluence": [
+    "Confluence"
+  ],
+  "GitHub": [
+    "GitHub"
+  ],
+  "GitLab": [
+    "GitLab"
+  ],
+  "Bitbucket": [
+    "Bitbucket"
+  ],
+  "SVN": [
+    "SVN"
+  ],
+  "Google Sheets": [
+    "Google Sheets"
+  ],
+  "QlikView": [
+    "QlikView"
+  ],
+  "Qlik Sense": [
+    "Qlik Sense"
+  ],
+  "Domo": [
+    "Domo"
+  ],
+  "Sisense": [
+    "Sisense"
+  ],
+  "Metabase": [
+    "Metabase"
+  ],
+  "Apache Superset": [
+    "Apache Superset",
+    "Superset"
+  ],
+  "Redash": [
+    "Redash"
+  ],
+  "KNIME": [
+    "KNIME"
+  ],
+  "RapidMiner": [
+    "RapidMiner"
+  ],
+  "SPSS": [
+    "SPSS"
+  ],
+  "Minitab": [
+    "Minitab"
+  ],
+  "Stata": [
+    "Stata"
+  ],
+  "Grafana Loki": [
+    "Grafana Loki"
+  ],
+  "Logstash": [
+    "Logstash"
+  ],
+  "Kibana": [
+    "Kibana"
+  ],
+  "Terraform Cloud": [
+    "Terraform Cloud"
+  ],
+  "AWS IAM": [
+    "AWS IAM"
+  ],
+  "AWS VPC": [
+    "AWS VPC"
+  ],
+  "Azure DevOps": [
+    "Azure DevOps"
+  ],
+  "CloudRun": [
+    "CloudRun"
+  ],
+  "App Engine": [
+    "App Engine"
+  ],
+  "Bigtable": [
+    "Bigtable"
+  ],
+  "Pub/Sub": [
+    "Pub/Sub"
+  ],
+  "Dataflow": [
+    "Dataflow"
+  ],
+  "Glue": [
+    "Glue",
+    "AWS Glue"
+  ],
+  "Athena": [
+    "Athena",
+    "Amazon Athena"
+  ],
+  "EMR": [
+    "EMR",
+    "Amazon EMR"
+  ],
+  "Kinesis": [
+    "Kinesis",
+    "AWS Kinesis"
+  ],
+  "SQS": [
+    "SQS",
+    "Amazon SQS"
+  ],
+  "SNS": [
+    "SNS",
+    "Amazon SNS"
+  ],
+  "Step Functions": [
+    "Step Functions"
+  ],
+  "EventBridge": [
+    "EventBridge"
+  ],
+  "Cognito": [
+    "Cognito"
+  ],
+  "Secrets Manager": [
+    "Secrets Manager"
+  ],
+  "KMS": [
+    "KMS"
+  ],
+  "WAF": [
+    "WAF"
+  ],
+  "Shield": [
+    "Shield"
+  ],
+  "Linux Kernel": [
+    "Linux Kernel"
+  ],
+  "systemd": [
+    "systemd"
+  ],
+  "iptables": [
+    "iptables"
+  ],
+  "SELinux": [
+    "SELinux"
+  ],
+  "AppArmor": [
+    "AppArmor"
+  ],
+  "Make": [
+    "Make",
+    "Makefile"
+  ],
+  "CMake": [
+    "CMake"
+  ],
+  "Ninja": [
+    "Ninja"
+  ],
+  "Bazel": [
+    "Bazel"
+  ],
+  "Ant": [
+    "Ant",
+    "Apache Ant"
+  ],
+  "Tomcat": [
+    "Tomcat",
+    "Apache Tomcat"
+  ],
+  "Jetty": [
+    "Jetty"
+  ],
+  "Undertow": [
+    "Undertow"
+  ],
+  "Netty": [
+    "Netty"
+  ],
+  "Quarkus": [
+    "Quarkus"
+  ],
+  "Micronaut": [
+    "Micronaut"
+  ],
+  "Dropwizard": [
+    "Dropwizard"
+  ],
+  "Log4j": [
+    "Log4j"
+  ],
+  "SLF4J": [
+    "SLF4J"
+  ],
+  "Jackson": [
+    "Jackson"
+  ],
+  "Gson": [
+    "Gson"
+  ],
+  "Lombok": [
+    "Lombok"
+  ],
+  "MapStruct": [
+    "MapStruct"
+  ],
+  "Flyway": [
+    "Flyway"
+  ],
+  "Liquibase": [
+    "Liquibase"
+  ],
+  "Testcontainers": [
+    "Testcontainers"
+  ],
+  "WireMock": [
+    "WireMock"
+  ],
+  "JMeter": [
+    "JMeter"
+  ],
+  "Gatling": [
+    "Gatling"
+  ],
+  "Locust": [
+    "Locust"
+  ],
+  "k6": [
+    "k6"
+  ],
+  "Pandas Profiling": [
+    "Pandas Profiling"
+  ],
+  "Great Expectations": [
+    "Great Expectations"
+  ],
+  "SHAP": [
+    "SHAP"
+  ],
+  "LIME": [
+    "LIME"
+  ],
+  "FAISS": [
+    "FAISS"
+  ],
+  "ChromaDB": [
+    "ChromaDB"
+  ],
+  "Pinecone": [
+    "Pinecone"
+  ],
+  "Weaviate": [
+    "Weaviate"
+  ],
+  "Qdrant": [
+    "Qdrant"
+  ],
+  "Milvus": [
+    "Milvus"
+  ],
+  "SentenceTransformers": [
+    "SentenceTransformers"
+  ],
+  "OpenCV Python": [
+    "OpenCV Python"
+  ],
+  "Tesseract": [
+    "Tesseract"
+  ],
+  "EasyOCR": [
+    "EasyOCR"
+  ],
+  "albumentations": [
+    "albumentations"
+  ],
+  "timm": [
+    "timm"
+  ],
+  "HuggingFace Datasets": [
+    "HuggingFace Datasets"
+  ],
+  "PEFT": [
+    "PEFT"
+  ],
+  "LoRA": [
+    "LoRA"
+  ]
+}

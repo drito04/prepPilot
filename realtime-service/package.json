@@ -17,10 +17,16 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@socket.io/redis-adapter": "^8.3.0",
     "express": "^5.3.0",
     "ioredis": "^6.0.0",
     "jsonwebtoken": "^9.0.3",
-    "socket.io": "^4.8.4"
+    "livekit-server-sdk": "^2.13.3",
+    "nodemailer": "^10.6.4",
+    "pg": "^8.16.3",
+    "socket.io": "^4.8.4",
+    "yjs": "^13.6.27",
+    "zod": "^4.1.12"
   },
   "devDependencies": {
     "socket.io-client": "^4.8.4",

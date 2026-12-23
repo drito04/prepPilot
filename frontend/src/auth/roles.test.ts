@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Role } from '../api/types';
-import { homePathFor, navFor } from './roles';
+import { destinationFor, homePathFor, navFor } from './roles';
+
+it('keeps an interview invitation after login under the signed-in role', () => {
+  const id = 'b1400000-0000-4000-8000-000000000009';
+  expect(destinationFor('ADMIN', `/student/interviews/${id}`)).toBe(`/admin/interviews/${id}`);
+  expect(destinationFor('STUDENT', `/student/interviews/${id}`)).toBe(`/student/interviews/${id}`);
+  expect(destinationFor('STUDENT', 'https://attacker.example')).toBe('/student');
+});
 
 describe('homePathFor', () => {
   it.each<[Role, string]>([
@@ -21,6 +28,8 @@ describe('navFor', () => {
       '/student/aptitude',
       '/student/assigned-tests',
       '/student/resume',
+      '/student/company-matches',
+      '/student/interviews',
     ]);
   });
 

@@ -1,5 +1,4 @@
 node_modules
 test
-scripts
 .env
 npm-debug.log

@@ -35,6 +35,9 @@ export function destinationFor(role: Role, requested: unknown) {
   const home = homePathFor(role);
   const safe = loginReturnPath(requested);
   const path = safe.split(/[?#]/, 1)[0];
+  if (/^\/(student|interviewer|admin)\/interviews\/[0-9a-f-]{36}$/i.test(path)) {
+    return home + safe.slice(safe.indexOf('/interviews/'));
+  }
   return path === home || path.startsWith(home + '/') || (role === 'STUDENT' && isDsaQuestionPath(path)) ? safe : home;
 }
 
@@ -48,14 +51,19 @@ export function navFor(role: Role): NavItem[] {
         { to: '/student/aptitude', label: 'Aptitude' },
         { to: '/student/assigned-tests', label: 'Assigned tests' },
         { to: '/student/resume', label: 'Resume' },
+        { to: '/student/company-matches', label: 'Company matches' },
+        { to: '/student/interviews', label: 'Live interviews' },
       ];
     case 'INTERVIEWER':
       return [{ to: '/interviewer', label: 'Dashboard', end: true },
+        { to: '/interviewer/interviews', label: 'Live interviews' },
         { to: '/interviewer/assessments', label: 'Assessments' }];
     case 'ADMIN':
       return [{ to: '/admin', label: 'Dashboard', end: true },
+        { to: '/admin/interviews', label: 'Live interviews' },
         { to: '/admin/assessments', label: 'Assessments' },
         { to: '/admin/assessment-reviews', label: 'Assessment reviews' },
+        { to: '/admin/company-jobs', label: 'Company jobs' },
       ];
   }
 }

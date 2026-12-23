@@ -1,9 +1,15 @@
 import { Navigate, Route, Routes } from 'react-router';
+import { lazy, Suspense } from 'react';
+const InterviewsPage = lazy(() => import('./pages/InterviewsPage').then(m => ({ default: m.InterviewsPage })));
+const InterviewRoomPage = lazy(() => import('./pages/InterviewRoomPage').then(m => ({ default: m.InterviewRoomPage })));
 import { PublicOnly } from './auth/PublicOnly';
 import { RequireAuth } from './auth/RequireAuth';
+import { InterviewRouteGuard } from './auth/InterviewRouteGuard';
 import { Layout } from './components/Layout';
 import { DashboardCard, RoleHome } from './components/RoleHome';
 import { ResumePage } from './pages/ResumePage';
+import { CompanyMatchesPage } from './pages/CompanyMatchesPage';
+import { CompanyJobsPage } from './pages/CompanyJobsPage';
 import { ForbiddenPage } from './pages/ForbiddenPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
@@ -29,7 +35,7 @@ import { VerifyEmailPage } from './pages/VerifyEmailPage';
 
 export default function App({ clerkKey }: { clerkKey?: string } = {}) {
   return (
-    <Routes>
+    <InterviewRouteGuard><Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={clerkKey ? <ClerkAuthPage publishableKey={clerkKey} /> : <LoginPage />} />
 
@@ -41,12 +47,20 @@ export default function App({ clerkKey }: { clerkKey?: string } = {}) {
       </Route>
 
       <Route path="/forbidden" element={<ForbiddenPage />} />
+      {(['STUDENT', 'INTERVIEWER', 'ADMIN'] as const).map(role =>
+        <Route key={role} element={<RequireAuth roles={[role]} />}>
+          <Route element={<Layout />}>
+            <Route path={`/${role.toLowerCase()}/interviews`} element={<Suspense fallback={<p>Loading interviews…</p>}><InterviewsPage /></Suspense>} />
+          </Route>
+          <Route path={`/${role.toLowerCase()}/interviews/:id`} element={<Suspense fallback={<p>Loading interview…</p>}><InterviewRoomPage /></Suspense>} />
+        </Route>)}
 
       {/* Every signed-in page goes INSIDE its <Layout /> route, or it gets no header. */}
       <Route element={<RequireAuth roles={['STUDENT']} />}>
         <Route element={<Layout />}>
           <Route path="/student" element={<StudentDashboard />} />
           <Route path="/student/resume" element={<ResumePage />} />
+          <Route path="/student/company-matches" element={<CompanyMatchesPage />} />
           <Route path="/student/profile" element={<CampusProfilePage />} />
           <Route path="/student/profile/preferences" element={<ProfilePage />} />
           <Route path="/student/practice" element={<CodingBank />} />
@@ -96,6 +110,7 @@ export default function App({ clerkKey }: { clerkKey?: string } = {}) {
           />
           <Route path="/admin/assessments" element={<StaffAssessmentsPage />} />
           <Route path="/admin/assessment-reviews" element={<AssessmentReviewsPage />} />
+          <Route path="/admin/company-jobs" element={<CompanyJobsPage />} />
           <Route path="/admin/coding-exams" element={<Navigate to="/admin/assessments" replace />} />
           <Route path="/admin/exams/:examId/coding" element={<Navigate to="/admin/assessments" replace />} />
           <Route path="/admin/coding-problems/*" element={<Navigate to="/admin/assessments" replace />} />
@@ -103,6 +118,6 @@ export default function App({ clerkKey }: { clerkKey?: string } = {}) {
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+    </Routes></InterviewRouteGuard>
   );
 }

@@ -2,9 +2,10 @@ import express from "express";
 import { requireAuth, requireRole } from "./auth/httpAuth.js";
 import { sendError } from "./errors.js";
 
-export function createApp({ config, redis }) {
+export function createApp({ config, redis, interviews }) {
   const app = express();
   app.disable("x-powered-by");
+  if (interviews) app.use('/realtime-api/interviews', interviews);
 
   // Used by Docker healthchecks. Redis is optional so tests can run without it.
   app.get("/health", async (req, res) => {

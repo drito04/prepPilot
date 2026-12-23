@@ -16,6 +16,10 @@ export class ApiError extends Error {
 let unauthorizedHandler: (() => void) | null = null;
 let authTokenProvider: (() => Promise<string | null>) | null = null;
 
+export async function getAuthToken(): Promise<string | null> {
+  return authTokenProvider ? authTokenProvider() : loadSession()?.token ?? null;
+}
+
 export function setAuthTokenProvider(provider: (() => Promise<string | null>) | null) {
   authTokenProvider = provider;
 }

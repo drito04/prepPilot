@@ -8,6 +8,10 @@ PrepPilot is a placement-preparation platform for aptitude practice, timed asses
 
 For the complete repository handover, use [AGENTS.md](AGENTS.md), [Architecture](docs/ARCHITECTURE.md), [Database](docs/DATABASE.md), [API documentation](docs/API_DOCUMENTATION.md), [Project status](docs/PROJECT_STATUS.md), [Roadmap](docs/DEVELOPMENT_ROADMAP.md), and [AI handover](docs/AI_AGENT_HANDOVER.md).
 
+Company matching now connects saved resumes and assessment performance to company job descriptions. See [Company matching setup and scoring](docs/COMPANY_MATCHING.md) for configuration, usage, and limitations. The older health-only ML descriptions below predate this integration.
+
+Live interview and group discussion rooms are integrated with scheduling, invitations, shared coding, and LiveKit media. See [Live interviews](docs/LIVE_INTERVIEWS.md) for setup and verification. This integration uses Flyway migrations V26–V28 to coexist with the assessment and company matching migrations.
+
 ## Team
 
 | #   | Name   | Role                    | Owns                                   |

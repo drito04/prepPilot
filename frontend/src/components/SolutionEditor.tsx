@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { editor as MonacoEditor } from 'monaco-editor';
 
 interface Editor {
   getValue(): string;
@@ -11,7 +12,7 @@ interface Monaco {
   editor: {
     create(element: HTMLElement, options: object): Editor;
     defineTheme(name: string, options: {
-      base: 'vs-dark';
+      base: 'vs-dark' | 'vs';
       inherit: boolean;
       rules: [];
       colors: Record<string, string>;
@@ -51,6 +52,8 @@ function loadEditor() {
 interface Props {
   language: string; label: string; code: string; disabled: boolean; onChange(value: string): void;
   fill?: boolean;
+  theme?: 'light' | 'dark';
+  onReady?(editor: MonacoEditor.IStandaloneCodeEditor): (() => void) | void;
 }
 export function SolutionEditor(props: Props) {
   const host = useRef<HTMLDivElement>(null);
@@ -65,27 +68,31 @@ export function SolutionEditor(props: Props) {
       if (!active || !host.current) return;
       const { language, code, label, disabled } = latest.current;
       const palette = getComputedStyle(host.current);
-      monaco.editor.defineTheme('preppilot-terminal', {
-        base: 'vs-dark',
+      const light = latest.current.theme === 'light';
+      const themeName = light ? 'preppilot-interview' : 'preppilot-terminal';
+      monaco.editor.defineTheme(themeName, {
+        base: light ? 'vs' : 'vs-dark',
         inherit: true,
         rules: [],
         colors: {
-          'editor.background': palette.getPropertyValue('--prep-terminal').trim(),
+          'editor.background': light ? '#ffffff' : palette.getPropertyValue('--prep-terminal').trim(),
           'editor.foreground': palette.getPropertyValue('--prep-text').trim(),
           'editorCursor.foreground': palette.getPropertyValue('--prep-cyan').trim(),
           'editorLineNumber.foreground': '#7891a9',
-          'editor.lineHighlightBackground': '#24262a',
-          'editor.selectionBackground': '#3a4960',
+          'editor.lineHighlightBackground': light ? '#f4f7fc' : '#24262a',
+          'editor.selectionBackground': light ? '#dbe7ff' : '#3a4960',
         },
       });
       const instance = monaco.editor.create(host.current, {
-        value: code, language: language.toLowerCase(), ariaLabel: label, theme: 'preppilot-terminal',
+        value: code, language: language.toLowerCase(), ariaLabel: label, theme: themeName,
         readOnly: disabled, automaticLayout: true, minimap: { enabled: false }, scrollBeyondLastLine: false,
         padding: { top: 12, bottom: 12 }, fontSize: 14,
       });
       editor.current = instance;
+      const release = latest.current.onReady?.(instance as unknown as MonacoEditor.IStandaloneCodeEditor);
       const subscription = instance.onDidChangeModelContent(() => latest.current.onChange(instance.getValue()));
       dispose = () => {
+        release?.();
         const model = instance.getModel();
         subscription.dispose(); instance.dispose(); model?.dispose(); editor.current = null;
       };
